@@ -25,7 +25,7 @@ def build_readme(data: dict) -> str:
         "",
         owner["tagline"],
         "",
-        "## Acesso Rápido em Sala",
+        "## Em Destaque",
         "",
     ]
 

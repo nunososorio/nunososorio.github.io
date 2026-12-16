@@ -5,11 +5,11 @@ Catálogo público: [https://nunososorio.github.io](https://nunososorio.github.i
 
 Recursos educativos interativos em Realidade Alargada (XR), Inteligência Artificial na Medicina, Bioinformática e Ciência de Dados.
 
-## Acesso Rápido em Sala
+## Em Destaque
 
-- **[Introdução à Cryo-EM através de Realidade Virtual](https://nunososorio.github.io/cryo/)** (`/cryo/`) — Painel interativo de condução de aula prática (3 turnos × 30 min, Meta Quest 3, TFS Vitrobot) com objetivos de aprendizagem, cronómetro automático e visualização 3D.
 - **[xR-EDUM — Extending Reality in Education](https://nunososorio.github.io/xredum/)** (`/xredum/`) — Plataforma e recursos do projeto xR-EDUM dedicados à integração pedagógica de Realidade Virtual, Aumentada e Mista no ensino superior.
 - **[Literacia em IA e Pensamento Crítico na Educação Médica](https://nunososorio.github.io/curso-ia-medicina/)** (`/curso-ia-medicina/`) — Materiais e guião interativo do curso da Escola de Medicina da Universidade do Minho (EMED-UMinho) sobre IA generativa e avaliação crítica.
+- **[Demystifying Dimensionality Reduction in the 'Omics' Era](https://nunososorio.github.io/dr/)** (`/dr/`) — Exemplos práticos e intuitivos de PCA, t-SNE e UMAP para estudantes de ciências biológicas.
 
 ## Catálogo Completo por Área
 
