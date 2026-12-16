@@ -35,6 +35,7 @@ Recursos educativos interativos em Realidade Alargada (XR), Inteligência Artifi
 
 | Recurso | Tipo | URL |
 | :--- | :--- | :--- |
+| **BHS 2027 — Bioinformatics in Health Sciences**<br>Portal completo da 18.ª edição (2027): slides de boas-vindas, cronograma (.ics), registo de Web Servers via GitHub, PubMed Omics Explorer e notebooks Colab. | Curso | [`nunososorio.github.io/bhs2027`](https://nunososorio.github.io/bhs2027/) |
 | **Demystifying Dimensionality Reduction in the 'Omics' Era**<br>Exemplos práticos e intuitivos de PCA, t-SNE e UMAP para estudantes de ciências biológicas. | Tutorial Interativo | [`/dr/`](https://nunososorio.github.io/dr/) |
 | **Omics Article Trends in PubMed**<br>Exploração interativa da evolução das publicações em áreas ómicas na base de dados PubMed. | App Interativa | [`/omics/`](https://nunososorio.github.io/omics/) |
 | **Malaria Day — Interactive Map Quiz**<br>Aplicação web interativa de visualização de dados desenvolvida para iniciativas do Dia Mundial da Malária. | App Interativa | [`/malariaday/`](https://nunososorio.github.io/malariaday/) |

@@ -106,6 +106,16 @@
       "description": "Aplicações e tecnologias de Realidade Alargada (XR) aplicadas a procedimentos cirúrgicos e formação médica."
     },
     {
+      "title": "BHS 2027 — Bioinformatics in Health Sciences",
+      "path": "https://nunososorio.github.io/bhs2027/",
+      "category": "bioinfo",
+      "type": "Curso",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Portal completo da 18.ª edição (2027): slides de boas-vindas, cronograma (.ics), registo de Web Servers via GitHub, PubMed Omics Explorer e notebooks Colab."
+    },
+    {
       "title": "Demystifying Dimensionality Reduction in the 'Omics' Era",
       "path": "dr/",
       "category": "bioinfo",
