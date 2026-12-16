@@ -11,6 +11,13 @@ README_PATH = ROOT / "README.md"
 INDEX_PATH = ROOT / "index.html"
 
 
+def format_link(base: str, path: str):
+    if path.startswith(("http://", "https://")):
+        label = re.sub(r"^https?://", "", path).rstrip("/")
+        return path, label
+    return f"{base}/{path}", f"/{path}"
+
+
 def build_readme(data: dict) -> str:
     owner = data["owner"]
     base = owner["site_url"].rstrip("/")
@@ -30,8 +37,8 @@ def build_readme(data: dict) -> str:
     ]
 
     for item in [i for i in items if i.get("pinned")]:
-        url = f"{base}/{item['path']}"
-        lines.append(f"- **[{item['title']}]({url})** (`/{item['path']}`) — {item['description']}")
+        url, lbl = format_link(base, item["path"])
+        lines.append(f"- **[{item['title']}]({url})** (`{lbl}`) — {item['description']}")
 
     lines.extend(["", "## Catálogo Completo por Área", ""])
 
@@ -44,8 +51,8 @@ def build_readme(data: dict) -> str:
         lines.append("| Recurso | Tipo | URL |")
         lines.append("| :--- | :--- | :--- |")
         for item in cat_items:
-            url = f"{base}/{item['path']}"
-            lines.append(f"| **{item['title']}**<br>{item['description']} | {item['type']} | [`/{item['path']}`]({url}) |")
+            url, lbl = format_link(base, item["path"])
+            lines.append(f"| **{item['title']}**<br>{item['description']} | {item['type']} | [`{lbl}`]({url}) |")
         lines.append("")
 
     aux_items = [i for i in items if not i.get("featured", True)]
@@ -57,8 +64,8 @@ def build_readme(data: dict) -> str:
             "| :--- | :--- | :--- |",
         ])
         for item in aux_items:
-            url = f"{base}/{item['path']}"
-            lines.append(f"| **{item['title']}** — {item['description']} | {cats.get(item['category'], item['category'])} | [`/{item['path']}`]({url}) |")
+            url, lbl = format_link(base, item["path"])
+            lines.append(f"| **{item['title']}** — {item['description']} | {cats.get(item['category'], item['category'])} | [`{lbl}`]({url}) |")
         lines.append("")
 
     lines.extend([

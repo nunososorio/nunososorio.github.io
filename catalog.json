@@ -46,6 +46,16 @@
       "description": "Plataforma e recursos do projeto xR-EDUM dedicados à integração pedagógica de Realidade Virtual, Aumentada e Mista no ensino superior."
     },
     {
+      "title": "EasyAR — App-Free WebAR Builder",
+      "path": "https://easyar.streamlit.app",
+      "category": "xr",
+      "type": "App Streamlit",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Aplicação web em Streamlit para criar e publicar experiências educativas de Realidade Aumentada no navegador (sem instalação de apps) a partir de ficheiros .mind e modelos 3D glTF."
+    },
+    {
       "title": "Literacia em IA e Pensamento Crítico na Educação Médica",
       "path": "curso-ia-medicina/",
       "category": "ai",

@@ -19,6 +19,7 @@ Recursos educativos interativos em Realidade Alargada (XR), Inteligência Artifi
 | :--- | :--- | :--- |
 | **Introdução à Cryo-EM através de Realidade Virtual**<br>Painel interativo de condução de aula prática (3 turnos × 30 min, Meta Quest 3, TFS Vitrobot) com objetivos de aprendizagem, cronómetro automático e visualização 3D. | Painel de Sala | [`/cryo/`](https://nunososorio.github.io/cryo/) |
 | **xR-EDUM — Extending Reality in Education**<br>Plataforma e recursos do projeto xR-EDUM dedicados à integração pedagógica de Realidade Virtual, Aumentada e Mista no ensino superior. | Portal / Projeto | [`/xredum/`](https://nunososorio.github.io/xredum/) |
+| **EasyAR — App-Free WebAR Builder**<br>Aplicação web em Streamlit para criar e publicar experiências educativas de Realidade Aumentada no navegador (sem instalação de apps) a partir de ficheiros .mind e modelos 3D glTF. | App Streamlit | [`easyar.streamlit.app`](https://easyar.streamlit.app) |
 | **Extended Reality for Surgical Procedures**<br>Aplicações e tecnologias de Realidade Alargada (XR) aplicadas a procedimentos cirúrgicos e formação médica. | Recurso | [`/XR/`](https://nunososorio.github.io/XR/) |
 
 ### IA na Medicina & Literacia
