@@ -1,43 +1,1108 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Omics Article Trends in PubMed</title>
-    <script
-      src="./shinylive/load-shinylive-sw.js"
-      type="module"
-    ></script>
-    <script type="module">
-      import { runApp } from "./shinylive/shinylive.js";
-      const response = await fetch("./app.json");
-      if (!response.ok) {
-        throw new Error("HTTP error loading app.json: " + response.status);
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omics Article Trends in PubMed · Nuno S. Osório</title>
+<meta name="description" content="Interactive explorer of PubMed publication trends across genomics, proteomics, transcriptomics, metabolomics, and custom live queries — Escola de Medicina, Universidade do Minho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --surface-subtle: #EFEDE7;
+    --ink: #13161B;
+    --ink-muted: #525866;
+    --ink-faint: #7E8594;
+    --rule: #E2DFD7;
+    --rule-strong: #C9C4B8;
+    --accent: #0F766E;
+    --accent-soft: #F0FDFA;
+    --accent-2: #9B1C1C;
+    --hero-bg-1: #0F1724;
+    --hero-bg-2: #152232;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 36, 0.04), 0 4px 12px rgba(15, 23, 36, 0.05);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --font-serif: "Fraunces", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  body.dark {
+    --bg: #0D1117;
+    --surface: #151B23;
+    --surface-subtle: #1C232E;
+    --ink: #F0F3F7;
+    --ink-muted: #A4B0C0;
+    --ink-faint: #738092;
+    --rule: #252E3C;
+    --rule-strong: #374355;
+    --accent: #43D1BE;
+    --accent-soft: rgba(67, 209, 190, 0.14);
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.4rem;
+  }
+
+  header.topbar {
+    background:
+      radial-gradient(520px circle at 10% -20%, rgba(15, 118, 110, 0.34), transparent 60%),
+      radial-gradient(480px circle at 90% 10%, rgba(155, 28, 28, 0.24), transparent 60%),
+      linear-gradient(135deg, var(--hero-bg-1) 0%, var(--hero-bg-2) 100%);
+    color: #F8FAFC;
+    padding: 1.35rem 0 1.3rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .topbar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5EEAD4;
+    margin-bottom: 0.3rem;
+  }
+
+  .crumbs a {
+    color: #CBD5E1;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+
+  .crumbs a:hover { color: #FFFFFF; text-decoration: underline; }
+
+  h1.page-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #FFFFFF;
+  }
+
+  .subtitle {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: #B6C2D4;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.07);
+    color: #E2E8F0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .hero-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #FFFFFF;
+  }
+
+  /* ===== MAIN LAYOUT ===== */
+  main.layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 1.25rem;
+    padding: 1.35rem 0 2.4rem 0;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 1.15rem 1.2rem;
+  }
+
+  .panel + .panel { margin-top: 1rem; }
+
+  .panel-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .keyword-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .kw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .kw-chip:hover { border-color: var(--ink); color: var(--ink); }
+
+  .kw-chip.active {
+    background: var(--chip-bg, var(--accent-soft));
+    border-color: var(--chip-color, var(--accent));
+    color: var(--ink);
+  }
+
+  .kw-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--chip-color, var(--accent));
+    opacity: 0.35;
+  }
+
+  .kw-chip.active .kw-dot { opacity: 1; }
+
+  .kw-remove {
+    font-size: 0.85rem;
+    line-height: 1;
+    margin-left: 0.1rem;
+    opacity: 0.65;
+  }
+
+  .kw-remove:hover { opacity: 1; color: #DC2626; }
+
+  .quick-links {
+    display: flex;
+    gap: 0.55rem;
+    margin-top: 0.65rem;
+    font-size: 0.76rem;
+  }
+
+  .text-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .text-btn:hover { text-decoration: underline; }
+
+  .control-block {
+    margin-top: 1rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .range-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  .range-row code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.08rem 0.4rem;
+    border-radius: 4px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin-bottom: 0.65rem;
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.35rem;
+  }
+
+  .seg-btn {
+    padding: 0.42rem 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule);
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .seg-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  /* ===== LIVE PUBMED FORM ===== */
+  .live-form {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+
+  .text-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.48rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    outline: none;
+  }
+
+  .text-input:focus { border-color: var(--accent); }
+
+  .primary-btn {
+    padding: 0.48rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+
+  body.dark .primary-btn { color: #0B131E; }
+  .primary-btn:disabled { opacity: 0.5; cursor: wait; }
+
+  .live-status {
+    margin-top: 0.48rem;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    min-height: 1.15em;
+  }
+
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+  }
+
+  .sug-btn {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    padding: 0.16rem 0.45rem;
+    border-radius: 6px;
+    border: 1px dashed var(--rule-strong);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .sug-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== CHART AREA ===== */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .kpi-label {
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .kpi-val {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 0.15rem;
+    line-height: 1.15;
+  }
+
+  .kpi-sub {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.15rem;
+  }
+
+  .chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .chart-actions {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .outline-btn {
+    padding: 0.36rem 0.68rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .outline-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .chart-box {
+    position: relative;
+    height: 410px;
+    width: 100%;
+  }
+
+  .figure-caption {
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .figure-caption strong { color: var(--ink); }
+
+  /* ===== CLASSROOM PROMPTS ===== */
+  .prompts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+    margin-top: 0.25rem;
+  }
+
+  .prompt-card {
+    padding: 0.85rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border-left: 3px solid var(--accent);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .prompt-card strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+    font-size: 0.84rem;
+  }
+
+  footer.foot {
+    border-top: 1px solid var(--rule);
+    padding: 1.15rem 0;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    background: var(--surface);
+  }
+
+  .foot-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .foot a { color: var(--ink-muted); text-decoration: none; }
+  .foot a:hover { color: var(--accent); text-decoration: underline; }
+
+  @media (max-width: 960px) {
+    main.layout { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: 1fr; }
+    .prompts-grid { grid-template-columns: 1fr; }
+    .chart-box { height: 320px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div>
+      <div class="crumbs">
+        <span>Bioinformática &middot; UMinho</span>
+        <span>&middot;</span>
+        <a href="../">&larr; Catálogo</a>
+      </div>
+      <h1 class="page-title">Omics Article Trends in PubMed</h1>
+      <p class="subtitle">Interactive exploration of scientific literature growth across omics fields &amp; live NCBI PubMed queries.</p>
+    </div>
+    <div class="top-actions">
+      <a class="hero-btn" href="../dr/">Dimensionality Reduction &rarr;</a>
+      <button class="hero-btn" id="themeToggle" type="button">Dark mode</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main class="layout">
+    <!-- SIDEBAR -->
+    <aside>
+      <div class="panel">
+        <div class="panel-title">
+          <span>Omics Keywords</span>
+          <span id="kwCountLabel" style="font-family:var(--font-mono);color:var(--ink-faint);">—</span>
+        </div>
+        <div class="keyword-chips" id="keywordChips"></div>
+        <div class="quick-links">
+          <button class="text-btn" id="btnDefaults" type="button">Core 4</button>
+          <span style="color:var(--rule-strong)">|</span>
+          <button class="text-btn" id="btnAll" type="button">Select all</button>
+          <span style="color:var(--rule-strong)">|</span>
+          <button class="text-btn" id="btnNone" type="button">Clear</button>
+        </div>
+
+        <div class="control-block">
+          <div class="range-row">
+            <label for="startYear">Start year</label>
+            <code id="startYearVal">1990</code>
+          </div>
+          <input type="range" id="startYear" min="1990" max="2026" value="1990" step="1">
+
+          <div class="range-row">
+            <label for="endYear">End year</label>
+            <code id="endYearVal">2023</code>
+          </div>
+          <input type="range" id="endYear" min="1990" max="2026" value="2023" step="1">
+        </div>
+
+        <div class="control-block">
+          <div class="panel-title" style="margin-bottom:0.5rem;">Y-Axis Scale</div>
+          <div class="seg-group" id="scaleSeg">
+            <button class="seg-btn active" data-scale="linear" type="button">Linear</button>
+            <button class="seg-btn" data-scale="logarithmic" type="button">Logarithmic</button>
+          </div>
+
+          <div class="panel-title" style="margin-top:0.85rem;margin-bottom:0.5rem;">Display Mode</div>
+          <div class="seg-group" id="modeSeg">
+            <button class="seg-btn active" data-mode="annual" type="button">Annual count</button>
+            <button class="seg-btn" data-mode="cumulative" type="button">Cumulative</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Live PubMed Query (NCBI API)</span>
+        </div>
+        <p style="font-size:0.79rem;color:var(--ink-muted);margin-bottom:0.55rem;">
+          Add any keyword live from PubMed for the selected year range (up to 2026) to compare directly on the chart.
+        </p>
+        <form class="live-form" id="liveForm">
+          <input class="text-input" id="liveInput" type="text" placeholder="e.g. spatial transcriptomics" required>
+          <button class="primary-btn" id="liveBtn" type="submit">Query</button>
+        </form>
+        <div class="suggestions" id="suggestions">
+          <button class="sug-btn" type="button" data-q="spatial transcriptomics">+ spatial transcriptomics</button>
+          <button class="sug-btn" type="button" data-q="single-cell">+ single-cell</button>
+          <button class="sug-btn" type="button" data-q="multi-omics">+ multi-omics</button>
+          <button class="sug-btn" type="button" data-q="radiomics">+ radiomics</button>
+        </div>
+        <div class="live-status" id="liveStatus"></div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <section>
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Articles (Selection)</div>
+          <div class="kpi-val" id="kpiTotal">—</div>
+          <div class="kpi-sub" id="kpiSpan">Across selected keywords &amp; years</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Leading Field</div>
+          <div class="kpi-val" id="kpiLeader">—</div>
+          <div class="kpi-sub" id="kpiLeaderSub">Highest total volume</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Peak Year</div>
+          <div class="kpi-val" id="kpiPeak">—</div>
+          <div class="kpi-sub" id="kpiPeakSub">Highest combined annual output</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="chart-header">
+          <div class="panel-title" style="margin-bottom:0;">Publication Trajectory</div>
+          <div class="chart-actions">
+            <button class="outline-btn" id="btnExportPng" type="button">Export PNG</button>
+            <button class="outline-btn" id="btnExportCsv" type="button">Export CSV</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="trendChart"></canvas>
+        </div>
+        <p class="figure-caption" id="figureCaption">Loading dataset...</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Classroom Discussion Prompts (BHS)</div>
+        <div class="prompts-grid">
+          <div class="prompt-card">
+            <strong>1. Spot the Inflection Points</strong>
+            Switch to <em>Logarithmic</em> scale. Which years mark sharp slopes for genomics (NGS ~2007) and transcriptomics (RNA-seq ~2010)?
+          </div>
+          <div class="prompt-card">
+            <strong>2. Test Emerging Fields Live</strong>
+            Use the <em>Live PubMed Query</em> box to add <code>single-cell</code> or <code>spatial transcriptomics</code> and compare their growth curve against classic genomics.
+          </div>
+          <div class="prompt-card">
+            <strong>3. From Data Volume to Complexity</strong>
+            As omics output grows exponentially, why do we need dimensionality reduction (<a href="../dr/" style="color:var(--accent);font-weight:600;">PCA / t-SNE / UMAP</a>) and reproducible pipelines?
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div>Nuno S. Osório &middot; Escola de Medicina, Universidade do Minho &middot; Data source: NCBI PubMed</div>
+    <div><a href="articles_per_year.csv">articles_per_year.csv</a> &middot; <a href="../">nunososorio.github.io</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const PALETTE = [
+    "#0F766E", "#1D4ED8", "#B91C1C", "#D97706",
+    "#7C3AED", "#DB2777", "#0284C7", "#15803D",
+    "#EA580C", "#4F46E5", "#0D9488", "#9333EA"
+  ];
+  const CORE_DEFAULTS = ["genomics", "proteomics", "metabolomics", "transcriptomics"];
+
+  let years = [];
+  let series = {};          // keyword -> { year: count }
+  let customKeywords = new Set();
+  let selected = new Set();
+  let colorMap = {};
+  let startYear = 1990;
+  let endYear = 2023;
+  let yScale = "linear";
+  let displayMode = "annual";
+  let chart = null;
+
+  const elChips = document.getElementById("keywordChips");
+  const elKwCount = document.getElementById("kwCountLabel");
+  const elStart = document.getElementById("startYear");
+  const elEnd = document.getElementById("endYear");
+  const elStartVal = document.getElementById("startYearVal");
+  const elEndVal = document.getElementById("endYearVal");
+  const elCaption = document.getElementById("figureCaption");
+  const elKpiTotal = document.getElementById("kpiTotal");
+  const elKpiSpan = document.getElementById("kpiSpan");
+  const elKpiLeader = document.getElementById("kpiLeader");
+  const elKpiLeaderSub = document.getElementById("kpiLeaderSub");
+  const elKpiPeak = document.getElementById("kpiPeak");
+  const elKpiPeakSub = document.getElementById("kpiPeakSub");
+  const elLiveForm = document.getElementById("liveForm");
+  const elLiveInput = document.getElementById("liveInput");
+  const elLiveBtn = document.getElementById("liveBtn");
+  const elLiveStatus = document.getElementById("liveStatus");
+  const elThemeBtn = document.getElementById("themeToggle");
+
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function assignColor(kw) {
+    if (!colorMap[kw]) {
+      const idx = Object.keys(colorMap).length % PALETTE.length;
+      colorMap[kw] = PALETTE[idx];
+    }
+    return colorMap[kw];
+  }
+
+  function parseCsv(text) {
+    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) throw new Error("CSV has no data rows.");
+    const splitRow = (line) => {
+      const res = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQ = !inQ; }
+        else if (ch === "," && !inQ) { res.push(cur.trim()); cur = ""; }
+        else { cur += ch; }
       }
-      const appFiles = await response.json();
+      res.push(cur.trim());
+      return res;
+    };
 
-      const appRoot = document.getElementById("root");
-      runApp(appRoot, "viewer", {startFiles: appFiles}, "r");
+    const headers = splitRow(lines[0]).map((h) => h.replace(/^"|"$/g, ""));
+    const kwCols = headers.slice(1);
+    const parsedYears = [];
+    const parsedSeries = {};
+    kwCols.forEach((k) => { parsedSeries[k] = {}; assignColor(k); });
 
-      // Add this code to update the footer text every second
-      let timeLeft = 30;
-      const footer = document.querySelector('footer small');
-      const intervalId = setInterval(() => {
-        timeLeft--;
-        footer.textContent = `The app will load in ${timeLeft} sec`;
-        if (timeLeft <= 0) {
-          clearInterval(intervalId);
-          footer.style.display = 'none';
+    for (let i = 1; i < lines.length; i++) {
+      const cols = splitRow(lines[i]);
+      const yr = parseInt(cols[0], 10);
+      if (Number.isNaN(yr)) continue;
+      parsedYears.push(yr);
+      kwCols.forEach((k, idx) => {
+        const val = parseFloat(cols[idx + 1]);
+        parsedSeries[k][yr] = Number.isNaN(val) ? 0 : Math.round(val);
+      });
+    }
+    parsedYears.sort((a, b) => a - b);
+    return { years: parsedYears, series: parsedSeries, keywords: kwCols };
+  }
+
+  function renderChips() {
+    const allKeys = Object.keys(series);
+    elKwCount.textContent = `${selected.size}/${allKeys.length}`;
+    elChips.innerHTML = allKeys.map((kw) => {
+      const active = selected.has(kw);
+      const col = assignColor(kw);
+      const isCustom = customKeywords.has(kw);
+      const safe = kw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      return `
+        <button class="kw-chip ${active ? "active" : ""}" type="button" data-kw="${safe}" style="--chip-color:${col};--chip-bg:${col}20;">
+          <span class="kw-dot"></span>
+          <span>${safe}</span>
+          ${isCustom ? `<span class="kw-remove" data-rm="${safe}" title="Remove custom query">&times;</span>` : ""}
+        </button>
+      `;
+    }).join("");
+
+    elChips.querySelectorAll(".kw-chip").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const rm = e.target.closest(".kw-remove");
+        if (rm) {
+          e.stopPropagation();
+          const k = rm.dataset.rm;
+          delete series[k];
+          selected.delete(k);
+          customKeywords.delete(k);
+          renderChips();
+          updateChart();
+          return;
         }
-      }, 1000);  // 1000 milliseconds = 1 second
-    </script>
-    <link rel="stylesheet" href="./shinylive/style-resets.css" />
-    <link rel="stylesheet" href="./shinylive/shinylive.css" />
-  </head>
-  <body>
-    <div style="height: 100vh; width: 100vw" id="root"></div>
-    <footer style="position: fixed; left: 0; bottom: 0; width: 100%; text-align: center;">
-      <small>The app will load in 30 sec</small>
-    </footer>
-  </body>
+        const k = btn.dataset.kw;
+        if (selected.has(k)) selected.delete(k);
+        else selected.add(k);
+        renderChips();
+        updateChart();
+      });
+    });
+  }
+
+  function getActiveYears() {
+    const out = [];
+    for (let y = startYear; y <= endYear; y++) out.push(y);
+    return out;
+  }
+
+  function updateChart() {
+    const activeYears = getActiveYears();
+    const activeKws = Object.keys(series).filter((k) => selected.has(k));
+    const dark = document.body.classList.contains("dark");
+    const gridCol = dark ? "rgba(255,255,255,0.08)" : "rgba(19,22,27,0.08)";
+    const textCol = dark ? "#A4B0C0" : "#525866";
+
+    let grandTotal = 0;
+    let leaderKw = "—", leaderVal = -1;
+    const yearlySums = {};
+    activeYears.forEach((y) => { yearlySums[y] = 0; });
+
+    const datasets = activeKws.map((kw) => {
+      const col = assignColor(kw);
+      let running = 0;
+      let kwSum = 0;
+      const pts = activeYears.map((y) => {
+        const raw = series[kw][y];
+        if (raw === undefined || raw === null) return null;
+        kwSum += raw;
+        yearlySums[y] += raw;
+        running += raw;
+        const val = displayMode === "cumulative" ? running : raw;
+        return (yScale === "logarithmic" && val <= 0) ? null : val;
+      });
+      grandTotal += kwSum;
+      if (kwSum > leaderVal) { leaderVal = kwSum; leaderKw = kw; }
+
+      return {
+        label: kw,
+        data: pts,
+        borderColor: col,
+        backgroundColor: col + "1F",
+        borderWidth: 2.4,
+        pointRadius: activeYears.length <= 18 ? 3 : 1.5,
+        pointHoverRadius: 5.5,
+        tension: 0.22,
+        spanGaps: true
+      };
+    });
+
+    let peakYear = "—", peakVal = -1;
+    Object.entries(yearlySums).forEach(([y, v]) => {
+      if (v > peakVal) { peakVal = v; peakYear = y; }
+    });
+
+    elKpiTotal.textContent = activeKws.length ? fmtNum(grandTotal) : "0";
+    elKpiSpan.textContent = `${startYear}–${endYear} (${activeKws.length} keyword${activeKws.length === 1 ? "" : "s"})`;
+    elKpiLeader.textContent = activeKws.length ? leaderKw : "—";
+    elKpiLeaderSub.textContent = activeKws.length ? `${fmtNum(leaderVal)} articles` : "Select at least one keyword";
+    elKpiPeak.textContent = (activeKws.length && peakVal > 0) ? String(peakYear) : "—";
+    elKpiPeakSub.textContent = (activeKws.length && peakVal > 0) ? `${fmtNum(peakVal)} combined articles` : "No articles in range";
+
+    elCaption.innerHTML = activeKws.length
+      ? `<strong>Figure 1.</strong> ${displayMode === "cumulative" ? "Cumulative" : "Annual"} PubMed publications (${yScale} scale) for <em>${activeKws.join(", ")}</em> from ${startYear} to ${endYear}.`
+      : `Select one or more keywords in the sidebar to plot PubMed publication trends.`;
+
+    const ctx = document.getElementById("trendChart").getContext("2d");
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type: "line",
+      data: { labels: activeYears, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: {
+            position: "top",
+            align: "start",
+            labels: { color: textCol, usePointStyle: true, boxWidth: 8, padding: 14, font: { family: "Plus Jakarta Sans, sans-serif", size: 12, weight: "600" } }
+          },
+          tooltip: {
+            backgroundColor: dark ? "#0B111A" : "#13161B",
+            titleColor: "#F8FAFC",
+            bodyColor: "#E2E8F0",
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: (ctx) => ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)} articles`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: gridCol },
+            ticks: { color: textCol, maxTicksLimit: 12, font: { family: "JetBrains Mono, monospace", size: 11 } },
+            title: { display: true, text: "Year", color: textCol, font: { weight: "600" } }
+          },
+          y: {
+            type: yScale,
+            beginAtZero: yScale === "linear",
+            grid: { color: gridCol },
+            ticks: {
+              color: textCol,
+              font: { family: "JetBrains Mono, monospace", size: 11 },
+              callback: (v) => Number(v).toLocaleString("en-US")
+            },
+            title: {
+              display: true,
+              text: displayMode === "cumulative" ? "Cumulative Articles" : "Articles per Year",
+              color: textCol,
+              font: { weight: "600" }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  /* ===== LIVE PUBMED QUERY (NCBI E-UTILITIES) ===== */
+  async function runLiveQuery(term) {
+    const clean = term.trim();
+    if (!clean) return;
+    if (series[clean]) {
+      selected.add(clean);
+      renderChips();
+      updateChart();
+      elLiveStatus.textContent = `"${clean}" is already loaded.`;
+      return;
+    }
+
+    elLiveBtn.disabled = true;
+    const maxLiveYear = Math.max(endYear, 2026);
+    const queryYears = [];
+    // Query every year in range (or every 2 years if span > 22 to stay fast within NCBI 3 req/s rate limit)
+    const step = (maxLiveYear - startYear) > 22 ? 2 : 1;
+    for (let y = startYear; y <= maxLiveYear; y += step) queryYears.push(y);
+    if (queryYears[queryYears.length - 1] !== maxLiveYear) queryYears.push(maxLiveYear);
+
+    const fetched = {};
+    try {
+      for (let i = 0; i < queryYears.length; i++) {
+        const yr = queryYears[i];
+        elLiveStatus.textContent = `Querying PubMed for "${clean}" (${i + 1}/${queryYears.length} · ${yr})...`;
+        const q = encodeURIComponent(`("${clean}"[Title/Abstract]) AND (${yr}[dp])`);
+        const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${q}&retmode=json&rettype=count`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        fetched[yr] = parseInt(json?.esearchresult?.count || "0", 10);
+        // Gentle throttle to respect NCBI's 3 req/s unauthenticated guideline
+        if (i < queryYears.length - 1) await new Promise((r) => setTimeout(r, 360));
+      }
+
+      assignColor(clean);
+      series[clean] = fetched;
+      customKeywords.add(clean);
+      selected.add(clean);
+
+      if (maxLiveYear > Number(elEnd.max)) {
+        elEnd.max = String(maxLiveYear);
+        elStart.max = String(maxLiveYear);
+      }
+      if (maxLiveYear > endYear) {
+        endYear = maxLiveYear;
+        elEnd.value = String(endYear);
+        elEndVal.textContent = String(endYear);
+      }
+
+      renderChips();
+      updateChart();
+      elLiveStatus.textContent = `Added live PubMed series "${clean}" (${queryYears[0]}–${maxLiveYear}).`;
+      elLiveInput.value = "";
+    } catch (err) {
+      elLiveStatus.textContent = `PubMed query failed (${err.message}). Try a shorter year span or retry in a moment.`;
+    } finally {
+      elLiveBtn.disabled = false;
+    }
+  }
+
+  /* ===== EXPORTS ===== */
+  document.getElementById("btnExportPng").addEventListener("click", () => {
+    if (!chart) return;
+    const a = document.createElement("a");
+    a.href = chart.toBase64Image("image/png", 1);
+    a.download = `pubmed-omics-${startYear}-${endYear}.png`;
+    a.click();
+  });
+
+  document.getElementById("btnExportCsv").addEventListener("click", () => {
+    const activeYears = getActiveYears();
+    const activeKws = Object.keys(series).filter((k) => selected.has(k));
+    if (!activeKws.length) return;
+    const rows = [["Year", ...activeKws].join(",")];
+    activeYears.forEach((y) => {
+      rows.push([y, ...activeKws.map((k) => series[k][y] ?? "")].join(","));
+    });
+    const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `pubmed-omics-${startYear}-${endYear}.csv`;
+    a.click();
+  });
+
+  /* ===== CONTROLS ===== */
+  elStart.addEventListener("input", () => {
+    startYear = parseInt(elStart.value, 10);
+    if (startYear > endYear) {
+      endYear = startYear;
+      elEnd.value = String(endYear);
+      elEndVal.textContent = String(endYear);
+    }
+    elStartVal.textContent = String(startYear);
+    updateChart();
+  });
+
+  elEnd.addEventListener("input", () => {
+    endYear = parseInt(elEnd.value, 10);
+    if (endYear < startYear) {
+      startYear = endYear;
+      elStart.value = String(startYear);
+      elStartVal.textContent = String(startYear);
+    }
+    elEndVal.textContent = String(endYear);
+    updateChart();
+  });
+
+  document.querySelectorAll("#scaleSeg .seg-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#scaleSeg .seg-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      yScale = b.dataset.scale;
+      updateChart();
+    });
+  });
+
+  document.querySelectorAll("#modeSeg .seg-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#modeSeg .seg-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      displayMode = b.dataset.mode;
+      updateChart();
+    });
+  });
+
+  document.getElementById("btnDefaults").addEventListener("click", () => {
+    selected.clear();
+    Object.keys(series).forEach((k) => {
+      if (CORE_DEFAULTS.includes(k.toLowerCase())) selected.add(k);
+    });
+    if (!selected.size) Object.keys(series).slice(0, 4).forEach((k) => selected.add(k));
+    renderChips();
+    updateChart();
+  });
+
+  document.getElementById("btnAll").addEventListener("click", () => {
+    Object.keys(series).forEach((k) => selected.add(k));
+    renderChips();
+    updateChart();
+  });
+
+  document.getElementById("btnNone").addEventListener("click", () => {
+    selected.clear();
+    renderChips();
+    updateChart();
+  });
+
+  elLiveForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    runLiveQuery(elLiveInput.value);
+  });
+
+  document.querySelectorAll("#suggestions .sug-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      elLiveInput.value = b.dataset.q;
+      runLiveQuery(b.dataset.q);
+    });
+  });
+
+  function applyTheme(dark) {
+    document.body.classList.toggle("dark", dark);
+    elThemeBtn.textContent = dark ? "Light mode" : "Dark mode";
+    try { localStorage.setItem("nso_catalog_theme", dark ? "dark" : "light"); } catch (_) {}
+    if (years.length) updateChart();
+  }
+
+  elThemeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+  try {
+    if (localStorage.getItem("nso_catalog_theme") === "dark") applyTheme(true);
+  } catch (_) {}
+
+  /* ===== INIT ===== */
+  fetch("articles_per_year.csv", { cache: "no-store" })
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.text();
+    })
+    .then((txt) => {
+      const parsed = parseCsv(txt);
+      years = parsed.years;
+      series = parsed.series;
+      startYear = years[0];
+      endYear = years[years.length - 1];
+      const maxSlider = Math.max(endYear, 2026);
+
+      elStart.min = String(startYear);
+      elStart.max = String(maxSlider);
+      elStart.value = String(startYear);
+      elStartVal.textContent = String(startYear);
+
+      elEnd.min = String(startYear);
+      elEnd.max = String(maxSlider);
+      elEnd.value = String(endYear);
+      elEndVal.textContent = String(endYear);
+
+      parsed.keywords.forEach((k) => {
+        if (CORE_DEFAULTS.includes(k.toLowerCase())) selected.add(k);
+      });
+      if (!selected.size) parsed.keywords.slice(0, 4).forEach((k) => selected.add(k));
+
+      renderChips();
+      updateChart();
+    })
+    .catch((err) => {
+      elCaption.textContent = `Could not load articles_per_year.csv (${err.message}).`;
+    });
+})();
+</script>
+</body>
 </html>
