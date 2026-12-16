@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Sala · Introdução à Cryo-EM através de realidade virtual</title>
+<style>
+  :root {
+    --bg: #F8F7F4;
+    --surface: #FFFFFF;
+    --surface-subtle: #F1EFEA;
+    --ink: #141414;
+    --ink-muted: #58554F;
+    --ink-faint: #86827A;
+    --rule: #DAD6CE;
+    --rule-strong: #141414;
+    --accent: #8C1D18;
+    --accent-soft: #F7ECEB;
+    --warn: #9A5B13;
+    --ok: #255C3D;
+    --font-serif: Georgia, "Times New Roman", Times, serif;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  body.dark {
+    --bg: #121211;
+    --surface: #1A1A18;
+    --surface-subtle: #232220;
+    --ink: #F2EFE9;
+    --ink-muted: #B6B1A8;
+    --ink-faint: #7E7970;
+    --rule: #32302C;
+    --rule-strong: #E6E2DA;
+    --accent: #D65A52;
+    --accent-soft: #2B1A19;
+    --warn: #E2A34B;
+    --ok: #68B688;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ===== TOP BAR ===== */
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.7rem 2rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .brand-inst {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shifts {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--rule);
+    padding: 0.2rem;
+    background: var(--bg);
+  }
+
+  .shift-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .shift-btn:hover { color: var(--ink); }
+
+  .shift-btn.active {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .wall-clock-wrap {
+    text-align: right;
+    padding-right: 0.85rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  .wall-clock {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+
+  .wall-meta {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .util-group {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .util-btn {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.38rem 0.65rem;
+    cursor: pointer;
+  }
+
+  .util-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .util-btn.on {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--surface-subtle);
+  }
+
+  /* ===== MAIN WORKSPACE ===== */
+  main.workspace {
+    display: grid;
+    grid-template-columns: 1.85fr 1fr;
+    min-height: 0;
+  }
+
+  /* LEFT: PROJECTED STUDENT STAGE */
+  section.stage {
+    padding: 2rem 3rem 1.7rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border-right: 1px solid var(--rule);
+    min-height: 0;
+  }
+
+  .stage-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .stage-kicker span.sep { color: var(--rule); }
+
+  .stage-kicker span.muted {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .stage-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.14;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .stage-subtitle {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.02rem, 1.4vw, 1.26rem);
+    color: var(--ink-muted);
+    margin-bottom: 1.1rem;
+  }
+
+  .stage-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 0;
+  }
+
+  /* Welcome Cryo-EM Visual Hero */
+  .cryo-hero-frame {
+    position: relative;
+    flex: 1;
+    min-height: 240px;
+    max-height: 100%;
+    width: 100%;
+    background: radial-gradient(ellipse at 44% 48%, #14283D 0%, #0B1624 58%, #070D16 100%);
+    border: 1px solid var(--rule-strong);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+  }
+
+  .cryo-hero-frame:active { cursor: grabbing; }
+
+  #cryoCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .cryo-hud-tl, .cryo-hud-bl, .cryo-hud-br {
+    position: absolute;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  .cryo-hud-tl {
+    top: 1rem;
+    left: 1.2rem;
+    color: rgba(215, 236, 248, 0.85);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+  }
+
+  .cryo-hud-tl span {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: rgba(164, 206, 228, 0.78);
+    margin-top: 0.15rem;
+  }
+
+  .cryo-hud-bl {
+    bottom: 0.95rem;
+    left: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: rgba(215, 236, 248, 0.82);
+    font-size: 0.72rem;
+  }
+
+  .scale-bar {
+    width: 64px;
+    height: 2px;
+    background: rgba(215, 236, 248, 0.85);
+    position: relative;
+  }
+
+  .scale-bar::before, .scale-bar::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: 1px;
+    height: 8px;
+    background: rgba(215, 236, 248, 0.85);
+  }
+
+  .scale-bar::before { left: 0; }
+  .scale-bar::after { right: 0; }
+
+  .cryo-hud-br {
+    bottom: 0.95rem;
+    right: 1.2rem;
+    text-align: right;
+    color: rgba(164, 206, 228, 0.72);
+    font-size: 0.72rem;
+  }
+
+  /* Clean editorial lists */
+  .ed-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .ed-list li {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr;
+    align-items: baseline;
+    font-size: clamp(1.12rem, 1.65vw, 1.48rem);
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .ed-list li .num {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: clamp(1.2rem, 1.75vw, 1.55rem);
+  }
+
+  .ed-list li strong { font-weight: 700; }
+
+  .ed-list.spaced li {
+    padding-bottom: 0.95rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ed-list.spaced li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .quote-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+
+  .quote-list li {
+    display: grid;
+    grid-template-columns: 2.8rem 1fr;
+    align-items: baseline;
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 2.05vw, 1.85rem);
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .quote-list li .num {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .focus-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .focus-item {
+    display: grid;
+    grid-template-columns: 3.1rem 1fr;
+    align-items: baseline;
+    padding: 1.05rem 0;
+    border-top: 1px solid var(--rule);
+    font-size: clamp(1.18rem, 1.75vw, 1.55rem);
+    line-height: 1.4;
+  }
+
+  .focus-item:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .focus-letter {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    color: var(--accent);
+  }
+
+  .hero-status {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .hero-status-main {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+
+  .hero-status-sub {
+    font-size: clamp(1.08rem, 1.5vw, 1.34rem);
+    color: var(--ink-muted);
+    line-height: 1.48;
+  }
+
+  .resource-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .resource-item-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+
+  .resource-item-desc {
+    font-size: 0.98rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.45rem;
+    line-height: 1.38;
+  }
+
+  .resource-item-url {
+    font-family: var(--font-mono);
+    font-size: clamp(0.88rem, 1.12vw, 1.05rem);
+    color: var(--ink);
+    font-weight: 600;
+    word-break: break-all;
+  }
+
+  .stage-footer-note {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule);
+    font-size: clamp(0.9rem, 1.15vw, 1.04rem);
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .stage-footer-note strong { color: var(--ink); }
+
+  /* RIGHT: TIME & PACING CONSOLE */
+  aside.timer-panel {
+    background: var(--surface);
+    padding: 1.8rem 2.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    min-height: 0;
+  }
+
+  .timer-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .panel-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .timer-display-box {
+    padding: 1.05rem 0 1.15rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+  }
+
+  .timer-digits {
+    font-size: clamp(3.5rem, 6.2vw, 5.4rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+
+  .timer-digits.warn { color: var(--warn); }
+  .timer-digits.overtime { color: var(--accent); }
+
+  .timer-state-text {
+    margin-top: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .timer-state-text.overtime { color: var(--accent); }
+
+  .phase-bar-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface-subtle);
+    overflow: hidden;
+  }
+
+  .phase-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ink);
+    transition: width 0.25s linear, background 0.2s;
+  }
+
+  .phase-bar-fill.warn { background: var(--warn); }
+  .phase-bar-fill.overtime { background: var(--accent); width: 100% !important; }
+
+  .controls-primary {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .controls-secondary {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 0.5rem;
+  }
+
+  .btn {
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 0.65rem 0.6rem;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .btn:hover { background: var(--surface-subtle); }
+
+  .btn.primary {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .btn.primary:hover { opacity: 0.9; }
+
+  .btn.primary.running {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .btn.subtle {
+    border-color: var(--rule);
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    padding: 0.46rem 0.5rem;
+  }
+
+  .btn.subtle:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .pacing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pacing-metric-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-faint);
+    font-weight: 700;
+  }
+
+  .pacing-metric-val {
+    font-size: 1.08rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.15rem;
+  }
+
+  .pacing-metric-val.behind { color: var(--accent); }
+  .pacing-metric-val.ahead { color: var(--ok); }
+
+  .teacher-cue {
+    background: var(--surface-subtle);
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--ink-muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .teacher-cue.hidden { visibility: hidden; }
+
+  .teacher-cue-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  /* ===== BOTTOM TIMELINE ===== */
+  footer.timeline-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    padding: 0.65rem 2rem 0.55rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .segments {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .seg-btn {
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink-muted);
+    padding: 0.45rem 0.55rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .seg-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .seg-btn.done {
+    background: var(--surface-subtle);
+    color: var(--ink-faint);
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    border-color: var(--accent);
+    border-top: 3px solid var(--accent);
+    color: var(--ink);
+  }
+
+  .seg-btn.interval-seg {
+    border-style: dashed;
+  }
+
+  .seg-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .seg-dur {
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+  }
+
+  .seg-btn.active .seg-dur {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .shortcuts-hint {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .shortcuts-hint kbd {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 0.05rem 0.28rem;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 1050px) {
+    main.workspace { grid-template-columns: 1.5fr 1fr; }
+    section.stage { padding: 1.4rem 1.8rem; }
+    aside.timer-panel { padding: 1.3rem 1.4rem; }
+    .resource-row { grid-template-columns: 1fr; gap: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-inst">Universidade do Minho &middot; Escola de Medicina &middot; Sala A2.09</div>
+      <div class="brand-title">Introdução à Cryo-EM através de realidade virtual</div>
+    </div>
+
+    <div class="shifts" role="tablist" aria-label="Turnos">
+      <button class="shift-btn active" data-shift="0">Turno 1 &middot; 14h30</button>
+      <button class="shift-btn" data-shift="1">Turno 2 &middot; 15h10</button>
+      <button class="shift-btn" data-shift="2">Turno 3 &middot; 15h50</button>
+    </div>
+
+    <div class="topbar-right">
+      <div class="wall-clock-wrap">
+        <div class="wall-clock" id="wallClock">--:--:--</div>
+        <div class="wall-meta" id="shiftEndLabel">Fim do turno: 15:00</div>
+      </div>
+      <div class="util-group">
+        <button class="util-btn on" id="btnSound" title="Alerta sonoro suave (M)">Som: ON</button>
+        <button class="util-btn on" id="btnNotes" title="Mostrar/ocultar notas do docente (N)">Notas</button>
+        <button class="util-btn" id="btnTheme" title="Alternar modo Claro/Escuro (D)">Escuro</button>
+        <button class="util-btn" id="btnFullscreen" title="Ecrã inteiro (F)">Ecrã inteiro</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- STUDENT-FACING CONTENT -->
+    <section class="stage" aria-live="polite">
+      <div>
+        <div class="stage-kicker">
+          <span id="stageIndexLabel">ACOLHIMENTO</span>
+          <span class="sep">&middot;</span>
+          <span class="muted" id="stageWindowLabel">Antes do início</span>
+        </div>
+        <h1 class="stage-title" id="stageTitle"></h1>
+        <p class="stage-subtitle" id="stageSubtitle"></p>
+      </div>
+
+      <div class="stage-body" id="stageBody"></div>
+
+      <div class="stage-footer-note" id="stageFooter"></div>
+    </section>
+
+    <!-- TIMER & PACING CONSOLE -->
+    <aside class="timer-panel">
+      <div class="timer-top">
+        <div class="panel-label-row">
+          <span id="timerPanelLabel">Tempo da etapa</span>
+          <span id="stageTargetDur">05:00</span>
+        </div>
+
+        <div class="timer-display-box">
+          <div class="timer-digits" id="timerDigits">30:00</div>
+          <div class="timer-state-text" id="timerStateText">Aguardando início do turno</div>
+        </div>
+
+        <div class="phase-bar-track">
+          <div class="phase-bar-fill" id="phaseBarFill"></div>
+        </div>
+
+        <div class="controls-primary">
+          <button class="btn" id="btnPrev" title="Etapa anterior (←)">&larr; Ant.</button>
+          <button class="btn primary" id="btnStartPause" title="Iniciar / Pausar (Espaço)">Iniciar turno</button>
+          <button class="btn" id="btnNext" title="Etapa seguinte (→)">Seg. &rarr;</button>
+        </div>
+
+        <div class="controls-secondary">
+          <button class="btn subtle" id="btnMinus30">-30s</button>
+          <button class="btn subtle" id="btnPlus60">+1 min</button>
+          <button class="btn subtle" id="btnResetStage">Repor etapa</button>
+        </div>
+      </div>
+
+      <div class="pacing-grid">
+        <div>
+          <div class="pacing-metric-label" id="metric1Label">Restante no turno</div>
+          <div class="pacing-metric-val" id="totalRemainingVal">30:00</div>
+        </div>
+        <div>
+          <div class="pacing-metric-label" id="metric2Label">Hora prevista de fim</div>
+          <div class="pacing-metric-val" id="projectedEndVal">--:--</div>
+        </div>
+      </div>
+
+      <div class="teacher-cue" id="teacherCueBox">
+        <div class="teacher-cue-title">Nota operacional (docente)</div>
+        <div id="teacherCueText"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- BOTTOM PROPORTIONAL TIMELINE -->
+  <footer class="timeline-bar">
+    <div class="segments" id="timelineSegments"></div>
+    <div class="shortcuts-hint">
+      <div>
+        <kbd>Espaço</kbd> Pausar/Retomar &nbsp;&middot;&nbsp;
+        <kbd>&larr;</kbd><kbd>&rarr;</kbd> Mudar etapa (arranca automaticamente) &nbsp;&middot;&nbsp;
+        <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Turno &nbsp;&middot;&nbsp;
+        <kbd>R</kbd> Acolhimento &nbsp;&middot;&nbsp;
+        <kbd>F</kbd> Ecrã inteiro &nbsp;&middot;&nbsp;
+        <kbd>M</kbd> Som &nbsp;&middot;&nbsp;
+        <kbd>N</kbd> Notas &nbsp;&middot;&nbsp;
+        <kbd>D</kbd> Tema
+      </div>
+      <div>Mestrado em Ciências Biológicas &middot; 16 de dezembro de 2026</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // 3 shifts of 30 min with a 10-minute margin between shifts
+  const SHIFTS = [
+    { id: 0, label: "Turno 1", range: "14h30 – 15h00", startH: 14, startM: 30, endH: 15, endM: 0,  nextLabel: "Turno 2 às 15h10", nextH: 15, nextM: 10 },
+    { id: 1, label: "Turno 2", range: "15h10 – 15h40", startH: 15, startM: 10, endH: 15, endM: 40, nextLabel: "Turno 3 às 15h50", nextH: 15, nextM: 50 },
+    { id: 2, label: "Turno 3", range: "15h50 – 16h20", startH: 15, startM: 50, endH: 16, endM: 20, nextLabel: null, nextH: 16, nextM: 30 }
+  ];
+
+  // Stages 1..5 sum to exactly 30 min; Stage 6 is the 10-min margin between shifts
+  const STAGES = [
+    {
+      id: 0,
+      shortName: "Acolhimento",
+      kicker: "ACOLHIMENTO",
+      window: "Antes do início",
+      durationSec: 0,
+      isInterval: false,
+      flexWeight: 3,
+      title: (shift) => `Bem-vindos · ${shift.label} (${shift.range})`,
+      subtitle: "Sessão prática de 30 minutos em realidade virtual (Meta Quest 3).",
+      bodyHtml: () => `
+        <div class="cryo-hero-frame" id="cryoHeroFrame" title="Arraste para rodar o modelo 3D">
+          <canvas id="cryoCanvas"></canvas>
+          <div class="cryo-hud-tl">
+            CRYO-EM &middot; MAPA DE DENSIDADE ELETRÓNICA 3D
+            <span>Visualização ilustrativa · Complexo proteico vitrificado em gelo amorfo</span>
+          </div>
+          <div class="cryo-hud-bl">
+            <div class="scale-bar"></div>
+            <span>20 &Aring; &middot; Resolução atómica</span>
+          </div>
+          <div class="cryo-hud-br">
+            Projeções 2D &rarr; Reconstrução 3D<br>
+            Etano líquido (&minus;180 &deg;C)
+          </div>
+        </div>
+      `,
+      footerHtml: () => `
+        <span><strong>Por favor, aguardem pelas instruções iniciais</strong> antes de colocar os óculos Meta Quest 3.</span>
+      `,
+      teacherCue: "Aguardar a entrada do grupo (9 estudantes). Clicar em «1. Objetivos» ou premir Espaço / → para iniciar automaticamente a contagem."
+    },
+    {
+      id: 1,
+      shortName: "1. Objetivos",
+      kicker: "ETAPA 1 DE 5",
+      window: "00 – 05 min",
+      durationSec: 5 * 60,
+      isInterval: false,
+      flexWeight: 5,
+      title: () => "Objetivos de aprendizagem",
+      subtitle: "Primeiro contacto orientado com a Cryo-EM e o laboratório de preparação de amostras.",
+      bodyHtml: () => `
+        <ol class="ed-list">
+          <li><span class="num">1.</span><span><strong>Orientação em RV:</strong> configurar a zona de segurança (<em>boundary</em>) e navegar confortavelmente nos Meta Quest 3.</span></li>
+          <li><span class="num">2.</span><span><strong>Visão global da Cryo-EM:</strong> compreender o papel da crio-microscopia eletrónica e da vitrificação na biologia estrutural.</span></li>
+          <li><span class="num">3.</span><span><strong>Equipamento e espaço:</strong> reconhecer os instrumentos e zonas funcionais de preparação de amostras.</span></li>
+          <li><span class="num">4.</span><span><strong>Análise crítica:</strong> comparar o que a simulação facilita com as exigências do laboratório real.</span></li>
+        </ol>
+      `,
+      footerHtml: () => `
+        <span><strong>Foco na observação e na escala:</strong> não é necessário concluir todo o protocolo técnico.</span>
+        <span><strong>Segurança:</strong> dois toques laterais ativam a câmara real (<em>passthrough</em>).</span>
+      `,
+      teacherCue: "Explicar compatibilidade com óculos graduados, conforto visual (retirar imediatamente perante qualquer desconforto) e demonstrar o aperto das fitas e comandos."
+    },
+    {
+      id: 2,
+      shortName: "2. Boundary",
+      kicker: "ETAPA 2 DE 5",
+      window: "05 – 08 min",
+      durationSec: 3 * 60,
+      isInterval: false,
+      flexWeight: 3.5,
+      title: () => "Configurar a zona de segurança",
+      subtitle: "Preparem o vosso espaço antes de iniciar a experiência imersiva.",
+      bodyHtml: () => `
+        <ol class="ed-list spaced">
+          <li><span class="num">1.</span><span>Distribuam-se pela sala mantendo <strong>folga de braços estendidos</strong> face aos colegas e às paredes.</span></li>
+          <li><span class="num">2.</span><span>Coloquem os óculos e ajustem as fitas até o texto ficar <strong>nítido</strong>.</span></li>
+          <li><span class="num">3.</span><span>Definam a zona de segurança (<em>boundary</em>) no vosso espaço livre (ou modo Estacionário).</span></li>
+        </ol>
+      `,
+      footerHtml: () => `<span><strong>Precisa de ver a sala?</strong> Dê dois toques rápidos na lateral direita dos óculos.</span>`,
+      teacherCue: "Verificar visualmente o espaçamento entre os 9 participantes. Se um equipamento perder tracking ou encravar, substituir de imediato por um dos suplentes."
+    },
+    {
+      id: 3,
+      shortName: "3. Vídeo 3D",
+      kicker: "ETAPA 3 DE 5",
+      window: "08 – 13 min",
+      durationSec: 5 * 60,
+      isInterval: false,
+      flexWeight: 5,
+      title: () => "Vídeo imersivo 3D · Cryo-EM",
+      subtitle: "Visualização estereoscópica narrada em português (4 min 19 s).",
+      bodyHtml: () => `
+        <div class="hero-status">
+          <div class="hero-status-main">Em curso nos Meta Quest 3</div>
+          <div class="hero-status-sub">
+            Como a vitrificação em etano líquido protege as biomoléculas e como milhares de projeções 2D são combinadas computacionalmente num modelo atómico 3D.
+          </div>
+        </div>
+      `,
+      footerHtml: () => `
+        <span><strong>Duração do vídeo:</strong> 4m19s &middot; Áudio em Português Europeu.</span>
+        <span><strong>Conforto:</strong> podem assistir de pé ou sentados, conforme preferirem.</span>
+      `,
+      teacherCue: "Lançar CryoEM_3D_SBS_PT_ManageXR.mp4 via consola ManageXR. Circular discretamente para confirmar que todos têm imagem e som."
+    },
+    {
+      id: 4,
+      shortName: "4. Vitrobot",
+      kicker: "ETAPA 4 DE 5",
+      window: "13 – 25 min",
+      durationSec: 12 * 60,
+      isInterval: false,
+      flexWeight: 10,
+      title: () => "Exploração guiada · TFS Vitrobot",
+      subtitle: "Não é obrigatório concluir o protocolo completo. Concentrem-se em dois focos:",
+      bodyHtml: () => `
+        <div class="focus-block">
+          <div class="focus-item">
+            <span class="focus-letter">a)</span>
+            <span>Localize o equipamento principal, identifique <strong>onde entra a amostra (grelha metálica)</strong> e onde se situam os <strong>criogénios</strong> (azoto líquido e etano líquido).</span>
+          </div>
+          <div class="focus-item">
+            <span class="focus-letter">b)</span>
+            <span>Aproxime-se e manipule um objeto virtual, registando <strong>um aspeto que a RV facilita</strong> e <strong>uma limitação face à destreza manual em bancada</strong>.</span>
+          </div>
+        </div>
+      `,
+      footerHtml: () => `<span><strong>Ambiente virtual:</strong> TFS Vitrobot &middot; 12 minutos de exploração orientada.</span>`,
+      teacherCue: "Lançar TFS_Vitrobot via ManageXR. Recordar em voz alta os focos a) e b) ao início e avisar quando faltarem 2 minutos para retirar os óculos."
+    },
+    {
+      id: 5,
+      shortName: "5. Discussão",
+      kicker: "ETAPA 5 DE 5",
+      window: "25 – 30 min",
+      durationSec: 5 * 60,
+      isInterval: false,
+      flexWeight: 5,
+      title: () => "Discussão final",
+      subtitle: "Retirem os óculos e pousem-nos em segurança antes de começarmos.",
+      bodyHtml: () => `
+        <ol class="quote-list">
+          <li><span class="num">1.</span><span>O que ficou mais claro no vídeo 3D e no laboratório virtual sobre o equipamento e a escala da Cryo-EM face a esquemas bidimensionais?</span></li>
+          <li><span class="num">2.</span><span>Em que etapas da formação científica a realidade virtual traz vantagem real — e o que continua a exigir treino presencial em laboratório?</span></li>
+        </ol>
+      `,
+      footerHtml: () => `<span><strong>Síntese final (5 minutos):</strong> partilha aberta em grupo.</span>`,
+      teacherCue: "Confirmar que todos retiraram os óculos. Dar espaço a 2–3 intervenções curtas ligando a observação no Vitrobot ao papel complementar da RV no ensino."
+    },
+    {
+      id: 6,
+      shortName: "Intervalo",
+      kicker: "FIM DO TURNO &middot; MARGEM DE 10 MIN",
+      window: "Entre turnos",
+      durationSec: 10 * 60,
+      isInterval: true,
+      flexWeight: 5,
+      title: (shift) => `Fim do ${shift.label} · Recursos para rever`,
+      subtitle: "Obrigado pela participação! Podem deixar os óculos e comandos pousados na mesa.",
+      bodyHtml: () => `
+        <div class="resource-row">
+          <div>
+            <div class="resource-item-label">Vídeo introdutório 2D (PT-PT)</div>
+            <div class="resource-item-desc">Inclui narração, legendas em português e 3 perguntas rápidas de autoavaliação.</div>
+            <div class="resource-item-url">https://youtu.be/dA_uD-kmNMQ</div>
+          </div>
+          <div>
+            <div class="resource-item-label">Simulador web CryoVR Lite</div>
+            <div class="resource-item-desc">Para explorar o laboratório Vitrobot no computador (abrir em Chrome ou Edge).</div>
+            <div class="resource-item-url">va.tech.purdue.edu/cyroVRhtml/HTML1-HTML5-Shipping.html</div>
+          </div>
+        </div>
+      `,
+      footerHtml: (shift) => shift.nextLabel
+        ? `<span><strong>Próxima entrada:</strong> ${shift.nextLabel}.</span>`
+        : `<span><strong>Sessão concluída:</strong> obrigado a todos os participantes.</span>`,
+      teacherCue: "Margem de 10 minutos: higienizar interfaces faciais, confirmar baterias no ManageXR e trocar óculos <40% por suplentes. Premir 2 ou 3 + R para abrir o acolhimento do próximo turno."
+    }
+  ];
+
+  // State
+  let currentShiftIdx = 0;
+  let currentStageIdx = 0;
+  let remainingSec = STAGES[0].durationSec;
+  let running = false;
+  let soundOn = true;
+  let notesOn = true;
+  let warned30 = false;
+  let chimedZero = false;
+  let lastTickMs = null;
+
+  // DOM refs
+  const elWallClock = document.getElementById("wallClock");
+  const elShiftEndLabel = document.getElementById("shiftEndLabel");
+  const elStageIndexLabel = document.getElementById("stageIndexLabel");
+  const elStageWindowLabel = document.getElementById("stageWindowLabel");
+  const elStageTitle = document.getElementById("stageTitle");
+  const elStageSubtitle = document.getElementById("stageSubtitle");
+  const elStageBody = document.getElementById("stageBody");
+  const elStageFooter = document.getElementById("stageFooter");
+  const elTimerPanelLabel = document.getElementById("timerPanelLabel");
+  const elStageTargetDur = document.getElementById("stageTargetDur");
+  const elTimerDigits = document.getElementById("timerDigits");
+  const elTimerStateText = document.getElementById("timerStateText");
+  const elPhaseBarFill = document.getElementById("phaseBarFill");
+  const elBtnStartPause = document.getElementById("btnStartPause");
+  const elMetric1Label = document.getElementById("metric1Label");
+  const elMetric2Label = document.getElementById("metric2Label");
+  const elTotalRemainingVal = document.getElementById("totalRemainingVal");
+  const elProjectedEndVal = document.getElementById("projectedEndVal");
+  const elTeacherCueBox = document.getElementById("teacherCueBox");
+  const elTeacherCueText = document.getElementById("teacherCueText");
+  const elTimelineSegments = document.getElementById("timelineSegments");
+
+  // ===== AUDIO CHIME (100% OFFLINE) =====
+  let audioCtx = null;
+  function ensureAudioReady() {
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  function playChime(type) {
+    if (!soundOn) return;
+    try {
+      ensureAudioReady();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const tone = (freq, startOffset, dur, gainPeak) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.0001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + startOffset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + dur + 0.02);
+      };
+
+      if (type === "warn") {
+        tone(659.25, 0, 0.45, 0.10);
+      } else if (type === "done") {
+        tone(659.25, 0, 0.55, 0.14);
+        tone(523.25, 0.28, 0.85, 0.14);
+      }
+    } catch (e) {}
+  }
+
+  // ===== LIVE 3D CRYO-EM RECONSTRUCTION VISUALIZATION (TAB 0) =====
+  let cryoAnimId = null;
+  let rotY = 0.4;
+  let rotX = 0.28;
+  let isDragging = false;
+  let dragLastX = 0;
+  let dragLastY = 0;
+
+  // Pre-build a symmetric multi-subunit Cryo-EM macromolecular complex (7-fold GroEL-inspired ring + alpha-helices)
+  const CRYO_POINTS = (() => {
+    const pts = [];
+    const subunits = 7;
+    const rings = [-1, 1]; // double ring chaperonin-like symmetry
+
+    for (let rIdx = 0; rIdx < rings.length; rIdx++) {
+      const ringSign = rings[rIdx];
+      const phaseOffset = rIdx === 1 ? Math.PI / subunits : 0;
+
+      for (let s = 0; s < subunits; s++) {
+        const baseAngle = (s / subunits) * Math.PI * 2 + phaseOffset;
+        const isHighlighted = (s === 0 && rIdx === 0);
+
+        // Two intertwined helical ribbons per subunit
+        const steps = 42;
+        for (let i = 0; i < steps; i++) {
+          const t = i / (steps - 1); // 0..1
+          const theta = baseAngle + (t - 0.5) * 0.62 + Math.sin(t * Math.PI * 3.5) * 0.14;
+          const rad = 0.72 + Math.sin(t * Math.PI) * 0.28 + Math.cos(t * Math.PI * 6) * 0.065;
+          const y = ringSign * (0.14 + t * 0.78) + Math.sin(t * Math.PI * 6) * 0.05;
+
+          const x = Math.cos(theta) * rad;
+          const z = Math.sin(theta) * rad;
+
+          // Atomic backbone node + density cloud radius
+          pts.push({
+            x, y, z,
+            size: isHighlighted ? 5.8 : 4.8,
+            halo: isHighlighted ? 20 : 17,
+            hue: isHighlighted ? "crimson" : (s % 2 === 0 ? "cyan" : "ice"),
+            ribbonId: `${rIdx}-${s}`,
+            order: i
+          });
+
+          // Secondary inner density lobe
+          if (i % 3 === 0) {
+            const radIn = rad - 0.16;
+            pts.push({
+              x: Math.cos(theta + 0.08) * radIn,
+              y: y * 0.92,
+              z: Math.sin(theta + 0.08) * radIn,
+              size: 3.1,
+              halo: 13,
+              hue: isHighlighted ? "gold" : "deep",
+              ribbonId: null,
+              order: -1
+            });
+          }
+        }
+      }
+    }
+    return pts;
+  })();
+
+  // Ambient vitreous-ice micro-particles
+  const ICE_DUST = Array.from({ length: 55 }, (_, i) => ({
+    x: (Math.sin(i * 12.9898) * 43758.5453 % 1),
+    y: (Math.sin(i * 78.233) * 23421.631 % 1),
+    r: 0.8 + (i % 4) * 0.55,
+    a: 0.08 + (i % 5) * 0.04
+  }));
+
+  function stopCryoCanvas() {
+    if (cryoAnimId !== null) {
+      cancelAnimationFrame(cryoAnimId);
+      cryoAnimId = null;
+    }
+  }
+
+  function startCryoCanvas() {
+    stopCryoCanvas();
+    const canvas = document.getElementById("cryoCanvas");
+    const frame = document.getElementById("cryoHeroFrame");
+    if (!canvas || !frame) return;
+
+    const ctx = canvas.getContext("2d");
+
+    // Drag interaction to inspect the 3D complex
+    frame.onpointerdown = (e) => {
+      isDragging = true;
+      dragLastX = e.clientX;
+      dragLastY = e.clientY;
+    };
+    window.onpointerup = () => { isDragging = false; };
+    window.onpointermove = (e) => {
+      if (!isDragging) return;
+      rotY += (e.clientX - dragLastX) * 0.008;
+      rotX += (e.clientY - dragLastY) * 0.008;
+      rotX = Math.max(-1.1, Math.min(1.1, rotX));
+      dragLastX = e.clientX;
+      dragLastY = e.clientY;
+    };
+
+    function drawMiniClassAverage(cx, cy, r, angleOffset, label) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(10, 22, 36, 0.78)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(120, 198, 230, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Projected 2D silhouette rings (2D class average look)
+      ctx.clip();
+      const g = ctx.createRadialGradient(cx, cy, r * 0.12, cx, cy, r * 0.82);
+      g.addColorStop(0, "rgba(10, 22, 36, 0.2)");
+      g.addColorStop(0.5, "rgba(130, 220, 245, 0.42)");
+      g.addColorStop(0.76, "rgba(210, 244, 255, 0.65)");
+      g.addColorStop(1, "rgba(10, 22, 36, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 0.72, r * (0.42 + 0.25 * Math.abs(Math.sin(angleOffset))), angleOffset, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle 7-lobe density dots
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2 + angleOffset;
+        const px = cx + Math.cos(a) * r * 0.44;
+        const py = cy + Math.sin(a) * r * (0.28 + 0.16 * Math.abs(Math.sin(angleOffset)));
+        ctx.beginPath();
+        ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(230, 248, 255, 0.8)";
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(170, 212, 232, 0.65)";
+      ctx.font = "600 10px ui-monospace, Menlo, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(label, cx, cy + r + 13);
+    }
+
+    let lastTime = performance.now();
+    function render(now) {
+      if (currentStageIdx !== 0) {
+        stopCryoCanvas();
+        return;
+      }
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isDragging) {
+        rotY += dt * 0.26;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = frame.clientWidth;
+      const h = frame.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle EM holey carbon grid backdrop
+      const gridStep = Math.max(46, Math.min(72, w / 12));
+      ctx.strokeStyle = "rgba(110, 175, 210, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = gridStep * 0.5; gx < w; gx += gridStep) {
+        for (let gy = gridStep * 0.5; gy < h; gy += gridStep) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, gridStep * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Faint vitreous ice particles
+      ICE_DUST.forEach((p) => {
+        const px = ((p.x < 0 ? p.x + 1 : p.x) * w);
+        const py = ((p.y < 0 ? p.y + 1 : p.y) * h);
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(180, 228, 250, ${p.a})`;
+        ctx.fill();
+      });
+
+      // Center of 3D reconstruction (slightly left to balance the 2D class averages on the right)
+      const cx = w > 540 ? w * 0.43 : w * 0.5;
+      const cy = h * 0.52;
+      const scale = Math.min(w * 0.34, h * 0.36);
+
+      // Soft ambient cryo glow behind molecule
+      const bgGlow = ctx.createRadialGradient(cx, cy, scale * 0.08, cx, cy, scale * 1.45);
+      bgGlow.addColorStop(0, "rgba(72, 191, 227, 0.22)");
+      bgGlow.addColorStop(0.55, "rgba(35, 110, 155, 0.08)");
+      bgGlow.addColorStop(1, "rgba(7, 13, 22, 0)");
+      ctx.fillStyle = bgGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, scale * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Project & depth-sort 3D Cryo-EM nodes
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+      const projected = CRYO_POINTS.map((p) => {
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.x * sinY + p.z * cosY;
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = p.y * sinX + z1 * cosX;
+
+        const fov = 3.2;
+        const persp = fov / (fov - z2);
+        return {
+          sx: cx + x1 * scale * persp,
+          sy: cy + y2 * scale * persp,
+          z: z2,
+          persp,
+          size: p.size * persp * (scale / 145),
+          halo: p.halo * persp * (scale / 145),
+          hue: p.hue
+        };
+      });
+
+      projected.sort((a, b) => a.z - b.z);
+
+      // Draw translucent Coulomb potential envelope + atomic backbone spheres
+      for (let i = 0; i < projected.length; i++) {
+        const pt = projected[i];
+        const depthNorm = Math.max(0, Math.min(1, (pt.z + 1.35) / 2.7)); // 0=back, 1=front
+
+        // Soft electron density map cloud
+        let haloColor, coreColor, specColor;
+        if (pt.hue === "crimson") {
+          haloColor = `rgba(220, 78, 70, ${0.08 + depthNorm * 0.16})`;
+          coreColor = `rgba(235, 96, 86, ${0.35 + depthNorm * 0.62})`;
+          specColor = `rgba(255, 210, 200, ${0.35 + depthNorm * 0.55})`;
+        } else if (pt.hue === "gold") {
+          haloColor = `rgba(235, 168, 78, ${0.07 + depthNorm * 0.14})`;
+          coreColor = `rgba(244, 186, 102, ${0.32 + depthNorm * 0.58})`;
+          specColor = `rgba(255, 240, 210, ${0.35 + depthNorm * 0.5})`;
+        } else if (pt.hue === "cyan") {
+          haloColor = `rgba(82, 204, 235, ${0.06 + depthNorm * 0.15})`;
+          coreColor = `rgba(116, 218, 245, ${0.28 + depthNorm * 0.65})`;
+          specColor = `rgba(225, 248, 255, ${0.32 + depthNorm * 0.55})`;
+        } else if (pt.hue === "ice") {
+          haloColor = `rgba(130, 188, 232, ${0.05 + depthNorm * 0.13})`;
+          coreColor = `rgba(162, 210, 242, ${0.25 + depthNorm * 0.62})`;
+          specColor = `rgba(235, 247, 255, ${0.28 + depthNorm * 0.52})`;
+        } else {
+          haloColor = `rgba(60, 138, 186, ${0.05 + depthNorm * 0.10})`;
+          coreColor = `rgba(92, 168, 214, ${0.22 + depthNorm * 0.45})`;
+          specColor = null;
+        }
+
+        // Density envelope
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, pt.halo, 0, Math.PI * 2);
+        ctx.fillStyle = haloColor;
+        ctx.fill();
+
+        // Core atomic sphere
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, Math.max(1.2, pt.size), 0, Math.PI * 2);
+        ctx.fillStyle = coreColor;
+        ctx.fill();
+
+        // Specular highlight for front-facing atoms
+        if (specColor && depthNorm > 0.45 && pt.size > 2.2) {
+          ctx.beginPath();
+          ctx.arc(pt.sx - pt.size * 0.28, pt.sy - pt.size * 0.28, pt.size * 0.34, 0, Math.PI * 2);
+          ctx.fillStyle = specColor;
+          ctx.fill();
+        }
+      }
+
+      // Side column of 2D Cryo-EM class averages (on wide screens)
+      if (w > 540 && h > 250) {
+        const panelX = w - 82;
+        const rThumb = Math.min(30, h * 0.095);
+        const startY = h * 0.27;
+        const stepY = rThumb * 2.75;
+
+        ctx.fillStyle = "rgba(170, 212, 232, 0.72)";
+        ctx.font = "700 10px ui-monospace, Menlo, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("CLASSES 2D", panelX, startY - rThumb - 12);
+
+        drawMiniClassAverage(panelX, startY, rThumb, 0.1 + rotY * 0.15, "Topo");
+        drawMiniClassAverage(panelX, startY + stepY, rThumb, 1.05 + rotY * 0.1, "Oblíqua");
+        drawMiniClassAverage(panelX, startY + stepY * 2, rThumb, 1.55, "Lateral");
+      }
+
+      cryoAnimId = requestAnimationFrame(render);
+    }
+
+    cryoAnimId = requestAnimationFrame(render);
+  }
+
+  // ===== FORMATTING & TIMING =====
+  function fmtMMSS(sec) {
+    const neg = sec < 0;
+    const abs = Math.abs(Math.round(sec));
+    const m = Math.floor(abs / 60);
+    const s = abs % 60;
+    const str = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    return neg ? `+${str}` : str;
+  }
+
+  function fmtHHMM(date) {
+    return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function buildTimeline() {
+    elTimelineSegments.innerHTML = "";
+    STAGES.forEach((st, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "seg-btn" + (st.isInterval ? " interval-seg" : "");
+      btn.style.flex = String(st.flexWeight);
+      btn.dataset.idx = idx;
+      const durLabel = st.durationSec > 0 ? `${st.durationSec / 60} min` : "Pronto";
+      btn.innerHTML = `<span class="seg-name">${st.shortName}</span><span class="seg-dur">${durLabel}</span>`;
+      // Switching to ANY timed tab automatically starts its countdown
+      btn.addEventListener("click", () => goToStage(idx, true));
+      elTimelineSegments.appendChild(btn);
+    });
+  }
+
+  function computeRemainingShiftSec() {
+    const st = STAGES[currentStageIdx];
+    if (st.isInterval) {
+      return Math.max(0, remainingSec);
+    }
+    let total = Math.max(0, remainingSec);
+    for (let i = currentStageIdx + 1; i < STAGES.length; i++) {
+      if (!STAGES[i].isInterval) {
+        total += STAGES[i].durationSec;
+      }
+    }
+    return total;
+  }
+
+  function renderStage() {
+    const shift = SHIFTS[currentShiftIdx];
+    const st = STAGES[currentStageIdx];
+
+    elStageIndexLabel.innerHTML = st.kicker;
+    elStageWindowLabel.textContent = st.window;
+    elStageTitle.textContent = st.title(shift);
+    elStageSubtitle.textContent = st.subtitle;
+    elStageBody.innerHTML = st.bodyHtml(shift);
+    elStageFooter.innerHTML = st.footerHtml(shift);
+    elTeacherCueText.textContent = st.teacherCue;
+
+    elTimerPanelLabel.textContent = st.isInterval ? "Margem entre turnos" : "Tempo da etapa";
+    elStageTargetDur.textContent = st.durationSec > 0 ? fmtMMSS(st.durationSec) : "Livre";
+
+    if (st.isInterval) {
+      elMetric1Label.textContent = "Margem restante";
+      elMetric2Label.textContent = shift.nextLabel ? "Próxima entrada" : "Fim previsto";
+    } else {
+      elMetric1Label.textContent = "Restante no turno";
+      elMetric2Label.textContent = "Hora prevista de fim";
+    }
+
+    document.querySelectorAll(".shift-btn").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.shift) === currentShiftIdx);
+    });
+    elShiftEndLabel.textContent = `Fim do turno: ${String(shift.endH).padStart(2, "0")}:${String(shift.endM).padStart(2, "0")}`;
+
+    document.querySelectorAll(".seg-btn").forEach((b) => {
+      const i = Number(b.dataset.idx);
+      b.classList.toggle("active", i === currentStageIdx);
+      b.classList.toggle("done", i < currentStageIdx);
+    });
+
+    if (currentStageIdx === 0) {
+      startCryoCanvas();
+    } else {
+      stopCryoCanvas();
+    }
+
+    renderTimerUI();
+  }
+
+  function renderTimerUI() {
+    const st = STAGES[currentStageIdx];
+    const shift = SHIFTS[currentShiftIdx];
+
+    elTimerDigits.classList.remove("warn", "overtime");
+    elTimerStateText.classList.remove("overtime");
+    elPhaseBarFill.classList.remove("warn", "overtime");
+
+    if (st.durationSec === 0) {
+      elTimerDigits.textContent = "30:00";
+      elTimerStateText.textContent = "Aguardando início do turno";
+      elPhaseBarFill.style.width = "0%";
+      elBtnStartPause.textContent = "Iniciar turno";
+      elBtnStartPause.classList.remove("running");
+    } else {
+      elTimerDigits.textContent = fmtMMSS(remainingSec);
+      const elapsed = st.durationSec - remainingSec;
+      const pct = Math.max(0, Math.min(100, (elapsed / st.durationSec) * 100));
+      elPhaseBarFill.style.width = `${pct}%`;
+
+      if (remainingSec < 0) {
+        elTimerDigits.classList.add("overtime");
+        elTimerStateText.classList.add("overtime");
+        elPhaseBarFill.classList.add("overtime");
+        elTimerStateText.textContent = running ? "Tempo excedido — avance quando pronto" : "Pausado (tempo excedido)";
+      } else if (remainingSec <= 30 && st.durationSec >= 120) {
+        elTimerDigits.classList.add("warn");
+        elPhaseBarFill.classList.add("warn");
+        elTimerStateText.textContent = running ? "Últimos 30 segundos" : "Em pausa";
+      } else {
+        elTimerStateText.textContent = running ? "Em contagem" : (elapsed > 0 ? "Em pausa" : "Pronto a iniciar");
+      }
+
+      elBtnStartPause.textContent = running ? "Pausar" : "Retomar";
+      elBtnStartPause.classList.toggle("running", running);
+    }
+
+    const remSec = computeRemainingShiftSec();
+    elTotalRemainingVal.textContent = fmtMMSS(remSec);
+
+    const now = new Date();
+    const projected = new Date(now.getTime() + remSec * 1000);
+    elProjectedEndVal.textContent = fmtHHMM(projected);
+    elProjectedEndVal.classList.remove("behind", "ahead");
+
+    const targetEnd = new Date(now);
+    if (st.isInterval) {
+      targetEnd.setHours(shift.nextH, shift.nextM, 0, 0);
+    } else {
+      targetEnd.setHours(shift.endH, shift.endM, 0, 0);
+    }
+    const diffMin = Math.round((projected.getTime() - targetEnd.getTime()) / 60000);
+    if (Math.abs(now.getTime() - targetEnd.getTime()) < 90 * 60 * 1000) {
+      if (diffMin >= 2) elProjectedEndVal.classList.add("behind");
+      else if (diffMin <= -2) elProjectedEndVal.classList.add("ahead");
+    }
+  }
+
+  function goToStage(idx, autoStart = true) {
+    if (idx < 0 || idx >= STAGES.length) return;
+    ensureAudioReady();
+    currentStageIdx = idx;
+    remainingSec = STAGES[idx].durationSec;
+    warned30 = false;
+    chimedZero = false;
+    // Automatically starts countdown on any timed tab (1..6)
+    running = autoStart && STAGES[idx].durationSec > 0;
+    lastTickMs = running ? performance.now() : null;
+    renderStage();
+  }
+
+  function toggleStartPause() {
+    ensureAudioReady();
+    if (currentStageIdx === 0) {
+      goToStage(1, true);
+      return;
+    }
+    running = !running;
+    lastTickMs = running ? performance.now() : null;
+    renderTimerUI();
+  }
+
+  function adjustTime(deltaSec) {
+    if (STAGES[currentStageIdx].durationSec === 0) return;
+    remainingSec += deltaSec;
+    if (remainingSec > 30) warned30 = false;
+    if (remainingSec > 0) chimedZero = false;
+    renderTimerUI();
+  }
+
+  function selectShift(idx, resetToWelcome = false) {
+    currentShiftIdx = idx;
+    if (resetToWelcome) {
+      goToStage(0, false);
+    } else {
+      renderStage();
+    }
+  }
+
+  function tick() {
+    const now = new Date();
+    elWallClock.textContent = now.toLocaleTimeString("pt-PT", { hour12: false });
+
+    if (running && STAGES[currentStageIdx].durationSec > 0) {
+      const t = performance.now();
+      if (lastTickMs !== null) {
+        const dt = (t - lastTickMs) / 1000;
+        remainingSec -= dt;
+      }
+      lastTickMs = t;
+
+      if (!warned30 && STAGES[currentStageIdx].durationSec >= 180 && remainingSec <= 30 && remainingSec > 0) {
+        warned30 = true;
+        playChime("warn");
+      }
+      if (!chimedZero && remainingSec <= 0) {
+        chimedZero = true;
+        playChime("done");
+      }
+    }
+    renderTimerUI();
+  }
+
+  // Event bindings
+  document.querySelectorAll(".shift-btn").forEach((btn) => {
+    btn.addEventListener("click", () => selectShift(Number(btn.dataset.shift), false));
+  });
+
+  elBtnStartPause.addEventListener("click", toggleStartPause);
+  document.getElementById("btnPrev").addEventListener("click", () => goToStage(currentStageIdx - 1, true));
+  document.getElementById("btnNext").addEventListener("click", () => goToStage(currentStageIdx + 1, true));
+  document.getElementById("btnMinus30").addEventListener("click", () => adjustTime(-30));
+  document.getElementById("btnPlus60").addEventListener("click", () => adjustTime(60));
+  document.getElementById("btnResetStage").addEventListener("click", () => {
+    remainingSec = STAGES[currentStageIdx].durationSec;
+    warned30 = false;
+    chimedZero = false;
+    running = STAGES[currentStageIdx].durationSec > 0;
+    lastTickMs = running ? performance.now() : null;
+    renderTimerUI();
+  });
+
+  const btnSound = document.getElementById("btnSound");
+  btnSound.addEventListener("click", () => {
+    soundOn = !soundOn;
+    btnSound.textContent = soundOn ? "Som: ON" : "Som: OFF";
+    btnSound.classList.toggle("on", soundOn);
+  });
+
+  const btnNotes = document.getElementById("btnNotes");
+  btnNotes.addEventListener("click", () => {
+    notesOn = !notesOn;
+    btnNotes.classList.toggle("on", notesOn);
+    elTeacherCueBox.classList.toggle("hidden", !notesOn);
+  });
+
+  const btnTheme = document.getElementById("btnTheme");
+  btnTheme.addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark");
+    btnTheme.textContent = isDark ? "Claro" : "Escuro";
+    btnTheme.classList.toggle("on", isDark);
+  });
+
+  const btnFullscreen = document.getElementById("btnFullscreen");
+  btnFullscreen.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const isFs = Boolean(document.fullscreenElement);
+    btnFullscreen.textContent = isFs ? "Sair ecrã inteiro" : "Ecrã inteiro";
+    btnFullscreen.classList.toggle("on", isFs);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      toggleStartPause();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goToStage(currentStageIdx + 1, true);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goToStage(currentStageIdx - 1, true);
+    } else if (e.key === "1" || e.key === "2" || e.key === "3") {
+      selectShift(Number(e.key) - 1, false);
+    } else if (e.key.toLowerCase() === "r") {
+      goToStage(0, false);
+    } else if (e.key.toLowerCase() === "f") {
+      btnFullscreen.click();
+    } else if (e.key.toLowerCase() === "m") {
+      btnSound.click();
+    } else if (e.key.toLowerCase() === "n") {
+      btnNotes.click();
+    } else if (e.key.toLowerCase() === "d") {
+      btnTheme.click();
+    }
+  });
+
+  // Auto-select nearest shift on load based on wall clock
+  const initMins = new Date().getHours() * 60 + new Date().getMinutes();
+  if (initMins >= 15 * 60 + 40) currentShiftIdx = 2;
+  else if (initMins >= 15 * 60) currentShiftIdx = 1;
+  else currentShiftIdx = 0;
+
+  buildTimeline();
+  renderStage();
+  setInterval(tick, 250);
+  tick();
+})();
+</script>
+</body>
+</html>
+

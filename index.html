@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuno S. Osório · Recursos Digitais de Ensino — UMinho</title>
+<meta name="description" content="Catálogo de recursos educativos interativos em Realidade Alargada (XR), Inteligência Artificial na Medicina, Bioinformática e Ciência de Dados — Escola de Medicina, Universidade do Minho.">
+<style>
+  :root {
+    --bg: #F8F7F4;
+    --surface: #FFFFFF;
+    --surface-subtle: #F1EFEA;
+    --ink: #141414;
+    --ink-muted: #55524C;
+    --ink-faint: #848078;
+    --rule: #DAD6CE;
+    --rule-strong: #141414;
+    --accent: #8C1D18;
+    --accent-soft: #F7ECEB;
+    --font-serif: Georgia, "Times New Roman", Times, serif;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ===== HEADER ===== */
+  header.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+    padding: 2.4rem 0 1.8rem 0;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.2rem;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .inst-kicker {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+
+  h1.site-name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3.4vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .header-links {
+    display: flex;
+    gap: 1.1rem;
+    font-size: 0.88rem;
+  }
+
+  .header-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.1rem;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .header-links a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .tagline {
+    margin-top: 1rem;
+    max-width: 780px;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  /* ===== CLASSROOM QUICK LAUNCH (PINNED) ===== */
+  section.pinned-section {
+    padding: 1.5rem 0 0.5rem 0;
+  }
+
+  .section-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .section-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .section-hint {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+  }
+
+  .pinned-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+  }
+
+  .pin-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 1.1rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+
+  .pin-card:hover {
+    border-color: var(--ink);
+    border-top-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .pin-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .pin-path {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .pin-title {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .pin-desc {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    line-height: 1.42;
+  }
+
+  /* ===== TOOLBAR: SEARCH + FILTERS ===== */
+  section.toolbar {
+    padding: 1.6rem 0 1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1 1 280px;
+    max-width: 440px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.62rem 2.6rem 0.62rem 0.85rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .search-kbd {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    padding: 0.05rem 0.35rem;
+    pointer-events: none;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .pill {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.44rem 0.78rem;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+
+  .pill:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .pill.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .toolbar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .aux-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    user-select: none;
+    color: var(--ink-muted);
+  }
+
+  .aux-toggle input {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* ===== CATALOG GROUPS ===== */
+  main.catalog {
+    padding: 1.4rem 0 3rem 0;
+  }
+
+  .cat-group {
+    margin-bottom: 2.2rem;
+  }
+
+  .cat-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .cat-heading h2 {
+    font-family: var(--font-serif);
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .cat-count {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+  }
+
+  .item-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: 1.05rem 1.15rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .item-card:hover {
+    border-color: var(--ink);
+    background: #FFFFFF;
+  }
+
+  .item-card.aux {
+    background: var(--surface-subtle);
+    border-style: dashed;
+  }
+
+  .item-card.aux:hover {
+    background: var(--surface);
+    border-style: solid;
+  }
+
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .item-type {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .item-lang {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+  }
+
+  .item-title {
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .item-card:hover .item-title {
+    color: var(--accent);
+  }
+
+  .item-desc {
+    font-size: 0.87rem;
+    color: var(--ink-muted);
+    line-height: 1.44;
+  }
+
+  .item-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.5rem;
+    margin-top: 0.2rem;
+    border-top: 1px solid var(--surface-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+  }
+
+  .item-open {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .item-card:hover .item-open {
+    color: var(--accent);
+  }
+
+  .empty-state {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    border: 1px dashed var(--rule);
+    color: var(--ink-muted);
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+
+  /* ===== FOOTER ===== */
+  footer.site-footer {
+    border-top: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.35rem 0;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .footer-inner a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .footer-inner a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 900px) {
+    .pinned-grid { grid-template-columns: 1fr; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="header-top">
+      <div>
+        <div class="inst-kicker" id="ownerRole">Escola de Medicina &middot; Universidade do Minho</div>
+        <h1 class="site-name" id="ownerName">Nuno S. Osório</h1>
+      </div>
+      <nav class="header-links" aria-label="Ligações externas">
+        <a href="https://github.com/nunososorio/nunososorio.github.io" target="_blank" rel="noopener">Repositório GitHub</a>
+        <a href="https://nunososorio.github.io/cryo/">Painel Cryo-EM VR</a>
+      </nav>
+    </div>
+    <p class="tagline" id="ownerTagline"></p>
+  </div>
+</header>
+
+<section class="pinned-section">
+  <div class="wrap">
+    <div class="section-bar">
+      <span class="section-label">Acesso rápido em sala</span>
+      <span class="section-hint">nunososorio.github.io</span>
+    </div>
+    <div class="pinned-grid" id="pinnedGrid"></div>
+  </div>
+</section>
+
+<section class="toolbar">
+  <div class="wrap">
+    <div class="toolbar-row">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" class="search-input" placeholder="Pesquisar recurso, curso ou pasta..." aria-label="Pesquisar recursos">
+        <span class="search-kbd">/</span>
+      </div>
+      <div class="filter-pills" id="filterPills" role="tablist" aria-label="Filtrar por área"></div>
+    </div>
+    <div class="toolbar-meta">
+      <span id="resultsCount">A carregar catálogo...</span>
+      <label class="aux-toggle">
+        <input type="checkbox" id="showAuxToggle">
+        <span>Incluir protótipos, demos WebAR e páginas auxiliares</span>
+      </label>
+    </div>
+  </div>
+</section>
+
+<main class="catalog">
+  <div class="wrap" id="catalogContainer"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>Nuno S. Osório &middot; Escola de Medicina, Universidade do Minho</div>
+    <div>Atalhos: <code>/</code> pesquisar &middot; <code>Enter</code> abrir primeiro resultado &middot; <a href="catalog.json">catalog.json</a></div>
+  </div>
+</footer>
+
+<script>
+const FALLBACK_CATALOG = /*__CATALOG_START__*/
+{
+  "owner": {
+    "name": "Nuno S. Osório",
+    "role": "Escola de Medicina · Universidade do Minho",
+    "tagline": "Recursos educativos interativos em Realidade Alargada (XR), Inteligência Artificial na Medicina, Bioinformática e Ciência de Dados.",
+    "site_url": "https://nunososorio.github.io",
+    "github_url": "https://github.com/nunososorio"
+  },
+  "categories": [
+    {
+      "id": "xr",
+      "label": "Realidade Alargada (XR / VR / AR)"
+    },
+    {
+      "id": "ai",
+      "label": "IA na Medicina & Literacia"
+    },
+    {
+      "id": "bioinfo",
+      "label": "Bioinformática & Ciência de Dados"
+    },
+    {
+      "id": "clinical",
+      "label": "Ensino Clínico & Prático"
+    }
+  ],
+  "items": [
+    {
+      "title": "Introdução à Cryo-EM através de Realidade Virtual",
+      "path": "cryo/",
+      "category": "xr",
+      "type": "Painel de Sala",
+      "lang": "PT",
+      "pinned": true,
+      "featured": true,
+      "description": "Painel interativo de condução de aula prática (3 turnos × 30 min, Meta Quest 3, TFS Vitrobot) com objetivos de aprendizagem, cronómetro automático e visualização 3D."
+    },
+    {
+      "title": "xR-EDUM — Extending Reality in Education",
+      "path": "xredum/",
+      "category": "xr",
+      "type": "Portal / Projeto",
+      "lang": "EN",
+      "pinned": true,
+      "featured": true,
+      "description": "Plataforma e recursos do projeto xR-EDUM dedicados à integração pedagógica de Realidade Virtual, Aumentada e Mista no ensino superior."
+    },
+    {
+      "title": "Literacia em IA e Pensamento Crítico na Educação Médica",
+      "path": "curso-ia-medicina/",
+      "category": "ai",
+      "type": "Curso",
+      "lang": "PT",
+      "pinned": true,
+      "featured": true,
+      "description": "Materiais e guião interativo do curso da Escola de Medicina da Universidade do Minho (EMED-UMinho) sobre IA generativa e avaliação crítica."
+    },
+    {
+      "title": "A Priming in AI Literacy — MBiomed-CIB",
+      "path": "AIprimer/",
+      "category": "ai",
+      "type": "Módulo",
+      "lang": "PT/EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Introdução à literacia em Inteligência Artificial no âmbito de Competências de Investigação em Biomedicina."
+    },
+    {
+      "title": "IA na Prática Clínica — Guião Prático",
+      "path": "hdpp/",
+      "category": "ai",
+      "type": "Guião",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Guia prático de utilização responsável de ferramentas de Inteligência Artificial em contexto clínico."
+    },
+    {
+      "title": "LLMs e Prompt Engineering: ABC para Ginecologistas",
+      "path": "wsspg/",
+      "category": "ai",
+      "type": "Workshop",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Introdução prática a modelos de linguagem de grande escala e desenho de prompts aplicada à ginecologia."
+    },
+    {
+      "title": "LearnMedAI — Medical Learning App",
+      "path": "LearnMedAI/",
+      "category": "ai",
+      "type": "Aplicação Web",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Aplicação web interativa de apoio à aprendizagem em medicina assistida por IA."
+    },
+    {
+      "title": "Extended Reality for Surgical Procedures",
+      "path": "XR/",
+      "category": "xr",
+      "type": "Recurso",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Aplicações e tecnologias de Realidade Alargada (XR) aplicadas a procedimentos cirúrgicos e formação médica."
+    },
+    {
+      "title": "Demystifying Dimensionality Reduction in the 'Omics' Era",
+      "path": "dr/",
+      "category": "bioinfo",
+      "type": "Tutorial Interativo",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Exemplos práticos e intuitivos de PCA, t-SNE e UMAP para estudantes de ciências biológicas."
+    },
+    {
+      "title": "Omics Article Trends in PubMed",
+      "path": "omics/",
+      "category": "bioinfo",
+      "type": "App Interativa",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Exploração interativa da evolução das publicações em áreas ómicas na base de dados PubMed."
+    },
+    {
+      "title": "Malaria Day — Interactive Shiny App",
+      "path": "malariaday/",
+      "category": "bioinfo",
+      "type": "App Interativa",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Aplicação web interativa de visualização de dados desenvolvida para iniciativas do Dia Mundial da Malária."
+    },
+    {
+      "title": "Análise de Variantes de M. tuberculosis para Iniciantes",
+      "path": "tb.html",
+      "category": "bioinfo",
+      "type": "Tutorial",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Introdução prática à análise bioinformática de variantes genómicas de Mycobacterium tuberculosis."
+    },
+    {
+      "title": "Pandas Cheat Sheet for Beginners",
+      "path": "python.html",
+      "category": "bioinfo",
+      "type": "Folha de Referência",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Guia rápido de manipulação de dados tabulares em Python com a biblioteca Pandas."
+    },
+    {
+      "title": "PEvoGEn R Essentials Cheat Sheet",
+      "path": "R.html",
+      "category": "bioinfo",
+      "type": "Folha de Referência",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Referência rápida de comandos essenciais em R para análise de dados biológicos e genómica."
+    },
+    {
+      "title": "Cell Ranger — Web Summary Output",
+      "path": "cellranger/file6.html",
+      "category": "bioinfo",
+      "type": "Relatório scRNA-seq",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Relatório interativo de controlo de qualidade de sequenciação single-cell (10x Genomics Cell Ranger)."
+    },
+    {
+      "title": "Metabolismo — Instruções e Vídeos",
+      "path": "metabolism/",
+      "category": "clinical",
+      "type": "Material de Aula",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Instruções práticas e recursos audiovisuais de apoio ao estudo do metabolismo."
+    },
+    {
+      "title": "Sons Pulmonares",
+      "path": "pulm.html",
+      "category": "clinical",
+      "type": "Recurso Clínico",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Recurso didático de apoio à auscultação e reconhecimento de sons pulmonares."
+    },
+    {
+      "title": "AR Window",
+      "path": "AR_window/",
+      "category": "xr",
+      "type": "Demo WebAR",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Demonstração experimental de Realidade Aumentada baseada na web."
+    },
+    {
+      "title": "Atmosfera (WebAR)",
+      "path": "atmosfera/",
+      "category": "xr",
+      "type": "Demo WebAR",
+      "lang": "PT/EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Experiência WebAR com deteção automática de compatibilidade de Realidade Aumentada no smartphone."
+    },
+    {
+      "title": "The Legend of Galo de Barcelos (SEEF)",
+      "path": "seef/",
+      "category": "xr",
+      "type": "Experiência XR",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Experiência interativa em WebXR/AR associada à lenda do Galo de Barcelos."
+    },
+    {
+      "title": "SEEF VR",
+      "path": "seefvr/",
+      "category": "xr",
+      "type": "Demo VR",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Protótipo de visualização em Realidade Virtual no navegador."
+    },
+    {
+      "title": "Globo (Paris)",
+      "path": "paris/",
+      "category": "xr",
+      "type": "Demo 3D",
+      "lang": "PT",
+      "pinned": false,
+      "featured": false,
+      "description": "Visualização 3D interativa de globo terrestre."
+    },
+    {
+      "title": "XR / AR Demo Sandbox",
+      "path": "demo/",
+      "category": "xr",
+      "type": "Protótipo",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Ambiente de demonstração e testes técnicos de modelos 3D/AR."
+    },
+    {
+      "title": "Colab Redirect / Helper",
+      "path": "colab.html",
+      "category": "bioinfo",
+      "type": "Utilitário",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Página auxiliar de acesso rápido a cadernos Google Colab."
+    },
+    {
+      "title": "Colab 610 Helper",
+      "path": "colab_610.html",
+      "category": "bioinfo",
+      "type": "Utilitário",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Página auxiliar de acesso rápido para a sessão/disciplina 610."
+    }
+  ]
+}
+/*__CATALOG_END__*/;
+
+(() => {
+  let catalog = FALLBACK_CATALOG;
+  let activeCategory = "all";
+  let query = "";
+  let showAux = false;
+
+  const elOwnerName = document.getElementById("ownerName");
+  const elOwnerRole = document.getElementById("ownerRole");
+  const elOwnerTagline = document.getElementById("ownerTagline");
+  const elPinnedGrid = document.getElementById("pinnedGrid");
+  const elFilterPills = document.getElementById("filterPills");
+  const elCatalogContainer = document.getElementById("catalogContainer");
+  const elResultsCount = document.getElementById("resultsCount");
+  const elSearchInput = document.getElementById("searchInput");
+  const elShowAuxToggle = document.getElementById("showAuxToggle");
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function normalize(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function renderHeader() {
+    elOwnerName.textContent = catalog.owner.name;
+    elOwnerRole.textContent = catalog.owner.role;
+    elOwnerTagline.textContent = catalog.owner.tagline;
+  }
+
+  function renderPinned() {
+    const pinned = catalog.items.filter((i) => i.pinned);
+    elPinnedGrid.innerHTML = pinned.map((item) => `
+      <a class="pin-card" href="${esc(item.path)}">
+        <div>
+          <div class="pin-meta">
+            <span>${esc(item.type)}</span>
+            <span class="pin-path">/${esc(item.path)}</span>
+          </div>
+          <div class="pin-title" style="margin-top:0.35rem;">${esc(item.title)}</div>
+          <div class="pin-desc" style="margin-top:0.35rem;">${esc(item.description)}</div>
+        </div>
+      </a>
+    `).join("");
+  }
+
+  function renderPills() {
+    const pills = [
+      { id: "all", label: "Todas as áreas" },
+      ...catalog.categories
+    ];
+    elFilterPills.innerHTML = pills.map((c) => `
+      <button class="pill ${c.id === activeCategory ? "active" : ""}" data-cat="${esc(c.id)}">${esc(c.label)}</button>
+    `).join("");
+
+    elFilterPills.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
+        renderPills();
+        renderCatalog();
+      });
+    });
+  }
+
+  function getFilteredItems() {
+    const q = normalize(query.trim());
+    return catalog.items.filter((item) => {
+      if (activeCategory !== "all" && item.category !== activeCategory) return false;
+      // When searching explicitly, also surface auxiliary items so nothing is hidden from you
+      if (!showAux && !q && item.featured === false) return false;
+      if (!q) return true;
+      const haystack = normalize(`${item.title} ${item.description} ${item.path} ${item.type}`);
+      return haystack.includes(q);
+    });
+  }
+
+  function renderCatalog() {
+    const filtered = getFilteredItems();
+    const totalFeatured = catalog.items.filter((i) => i.featured !== false).length;
+    elResultsCount.textContent = query.trim()
+      ? `${filtered.length} resultado(s) para «${query.trim()}»`
+      : `A mostrar ${filtered.length} de ${showAux ? catalog.items.length : totalFeatured} recursos`;
+
+    if (!filtered.length) {
+      elCatalogContainer.innerHTML = `<div class="empty-state">Nenhum recurso encontrado para este filtro.</div>`;
+      return;
+    }
+
+    const groupsHtml = catalog.categories.map((cat) => {
+      const items = filtered.filter((i) => i.category === cat.id);
+      if (!items.length) return "";
+      const cards = items.map((item) => `
+        <a class="item-card ${item.featured === false ? "aux" : ""}" href="${esc(item.path)}">
+          <div>
+            <div class="item-top">
+              <span class="item-type">${esc(item.type)}</span>
+              <span class="item-lang">${esc(item.lang || "")}</span>
+            </div>
+            <div class="item-title" style="margin-top:0.25rem;">${esc(item.title)}</div>
+            <div class="item-desc" style="margin-top:0.35rem;">${esc(item.description)}</div>
+          </div>
+          <div class="item-foot">
+            <span>/${esc(item.path)}</span>
+            <span class="item-open">Abrir &rarr;</span>
+          </div>
+        </a>
+      `).join("");
+
+      return `
+        <section class="cat-group">
+          <div class="cat-heading">
+            <h2>${esc(cat.label)}</h2>
+            <span class="cat-count">${items.length} ${items.length === 1 ? "recurso" : "recursos"}</span>
+          </div>
+          <div class="card-grid">${cards}</div>
+        </section>
+      `;
+    }).join("");
+
+    elCatalogContainer.innerHTML = groupsHtml;
+  }
+
+  elSearchInput.addEventListener("input", (e) => {
+    query = e.target.value;
+    renderCatalog();
+  });
+
+  elShowAuxToggle.addEventListener("change", (e) => {
+    showAux = e.target.checked;
+    renderCatalog();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== elSearchInput) {
+      e.preventDefault();
+      elSearchInput.focus();
+    } else if (e.key === "Escape" && document.activeElement === elSearchInput) {
+      elSearchInput.value = "";
+      query = "";
+      elSearchInput.blur();
+      renderCatalog();
+    } else if (e.key === "Enter" && document.activeElement === elSearchInput) {
+      const firstLink = elCatalogContainer.querySelector("a.item-card");
+      if (firstLink) window.location.href = firstLink.getAttribute("href");
+    }
+  });
+
+  async function init() {
+    try {
+      const res = await fetch("catalog.json", { cache: "no-store" });
+      if (res.ok) catalog = await res.json();
+    } catch (_) {
+      // Falls back seamlessly to embedded FALLBACK_CATALOG (e.g. local file:// open)
+    }
+    renderHeader();
+    renderPinned();
+    renderPills();
+    renderCatalog();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
+

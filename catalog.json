@@ -1,0 +1,280 @@
+{
+  "owner": {
+    "name": "Nuno S. Osório",
+    "role": "Escola de Medicina · Universidade do Minho",
+    "tagline": "Recursos educativos interativos em Realidade Alargada (XR), Inteligência Artificial na Medicina, Bioinformática e Ciência de Dados.",
+    "site_url": "https://nunososorio.github.io",
+    "github_url": "https://github.com/nunososorio"
+  },
+  "categories": [
+    {
+      "id": "xr",
+      "label": "Realidade Alargada (XR / VR / AR)"
+    },
+    {
+      "id": "ai",
+      "label": "IA na Medicina & Literacia"
+    },
+    {
+      "id": "bioinfo",
+      "label": "Bioinformática & Ciência de Dados"
+    },
+    {
+      "id": "clinical",
+      "label": "Ensino Clínico & Prático"
+    }
+  ],
+  "items": [
+    {
+      "title": "Introdução à Cryo-EM através de Realidade Virtual",
+      "path": "cryo/",
+      "category": "xr",
+      "type": "Painel de Sala",
+      "lang": "PT",
+      "pinned": true,
+      "featured": true,
+      "description": "Painel interativo de condução de aula prática (3 turnos × 30 min, Meta Quest 3, TFS Vitrobot) com objetivos de aprendizagem, cronómetro automático e visualização 3D."
+    },
+    {
+      "title": "xR-EDUM — Extending Reality in Education",
+      "path": "xredum/",
+      "category": "xr",
+      "type": "Portal / Projeto",
+      "lang": "EN",
+      "pinned": true,
+      "featured": true,
+      "description": "Plataforma e recursos do projeto xR-EDUM dedicados à integração pedagógica de Realidade Virtual, Aumentada e Mista no ensino superior."
+    },
+    {
+      "title": "Literacia em IA e Pensamento Crítico na Educação Médica",
+      "path": "curso-ia-medicina/",
+      "category": "ai",
+      "type": "Curso",
+      "lang": "PT",
+      "pinned": true,
+      "featured": true,
+      "description": "Materiais e guião interativo do curso da Escola de Medicina da Universidade do Minho (EMED-UMinho) sobre IA generativa e avaliação crítica."
+    },
+    {
+      "title": "A Priming in AI Literacy — MBiomed-CIB",
+      "path": "AIprimer/",
+      "category": "ai",
+      "type": "Módulo",
+      "lang": "PT/EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Introdução à literacia em Inteligência Artificial no âmbito de Competências de Investigação em Biomedicina."
+    },
+    {
+      "title": "IA na Prática Clínica — Guião Prático",
+      "path": "hdpp/",
+      "category": "ai",
+      "type": "Guião",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Guia prático de utilização responsável de ferramentas de Inteligência Artificial em contexto clínico."
+    },
+    {
+      "title": "LLMs e Prompt Engineering: ABC para Ginecologistas",
+      "path": "wsspg/",
+      "category": "ai",
+      "type": "Workshop",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Introdução prática a modelos de linguagem de grande escala e desenho de prompts aplicada à ginecologia."
+    },
+    {
+      "title": "LearnMedAI — Medical Learning App",
+      "path": "LearnMedAI/",
+      "category": "ai",
+      "type": "Aplicação Web",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Aplicação web interativa de apoio à aprendizagem em medicina assistida por IA."
+    },
+    {
+      "title": "Extended Reality for Surgical Procedures",
+      "path": "XR/",
+      "category": "xr",
+      "type": "Recurso",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Aplicações e tecnologias de Realidade Alargada (XR) aplicadas a procedimentos cirúrgicos e formação médica."
+    },
+    {
+      "title": "Demystifying Dimensionality Reduction in the 'Omics' Era",
+      "path": "dr/",
+      "category": "bioinfo",
+      "type": "Tutorial Interativo",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Exemplos práticos e intuitivos de PCA, t-SNE e UMAP para estudantes de ciências biológicas."
+    },
+    {
+      "title": "Omics Article Trends in PubMed",
+      "path": "omics/",
+      "category": "bioinfo",
+      "type": "App Interativa",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Exploração interativa da evolução das publicações em áreas ómicas na base de dados PubMed."
+    },
+    {
+      "title": "Malaria Day — Interactive Shiny App",
+      "path": "malariaday/",
+      "category": "bioinfo",
+      "type": "App Interativa",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Aplicação web interativa de visualização de dados desenvolvida para iniciativas do Dia Mundial da Malária."
+    },
+    {
+      "title": "Análise de Variantes de M. tuberculosis para Iniciantes",
+      "path": "tb.html",
+      "category": "bioinfo",
+      "type": "Tutorial",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Introdução prática à análise bioinformática de variantes genómicas de Mycobacterium tuberculosis."
+    },
+    {
+      "title": "Pandas Cheat Sheet for Beginners",
+      "path": "python.html",
+      "category": "bioinfo",
+      "type": "Folha de Referência",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Guia rápido de manipulação de dados tabulares em Python com a biblioteca Pandas."
+    },
+    {
+      "title": "PEvoGEn R Essentials Cheat Sheet",
+      "path": "R.html",
+      "category": "bioinfo",
+      "type": "Folha de Referência",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Referência rápida de comandos essenciais em R para análise de dados biológicos e genómica."
+    },
+    {
+      "title": "Cell Ranger — Web Summary Output",
+      "path": "cellranger/file6.html",
+      "category": "bioinfo",
+      "type": "Relatório scRNA-seq",
+      "lang": "EN",
+      "pinned": false,
+      "featured": true,
+      "description": "Relatório interativo de controlo de qualidade de sequenciação single-cell (10x Genomics Cell Ranger)."
+    },
+    {
+      "title": "Metabolismo — Instruções e Vídeos",
+      "path": "metabolism/",
+      "category": "clinical",
+      "type": "Material de Aula",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Instruções práticas e recursos audiovisuais de apoio ao estudo do metabolismo."
+    },
+    {
+      "title": "Sons Pulmonares",
+      "path": "pulm.html",
+      "category": "clinical",
+      "type": "Recurso Clínico",
+      "lang": "PT",
+      "pinned": false,
+      "featured": true,
+      "description": "Recurso didático de apoio à auscultação e reconhecimento de sons pulmonares."
+    },
+    {
+      "title": "AR Window",
+      "path": "AR_window/",
+      "category": "xr",
+      "type": "Demo WebAR",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Demonstração experimental de Realidade Aumentada baseada na web."
+    },
+    {
+      "title": "Atmosfera (WebAR)",
+      "path": "atmosfera/",
+      "category": "xr",
+      "type": "Demo WebAR",
+      "lang": "PT/EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Experiência WebAR com deteção automática de compatibilidade de Realidade Aumentada no smartphone."
+    },
+    {
+      "title": "The Legend of Galo de Barcelos (SEEF)",
+      "path": "seef/",
+      "category": "xr",
+      "type": "Experiência XR",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Experiência interativa em WebXR/AR associada à lenda do Galo de Barcelos."
+    },
+    {
+      "title": "SEEF VR",
+      "path": "seefvr/",
+      "category": "xr",
+      "type": "Demo VR",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Protótipo de visualização em Realidade Virtual no navegador."
+    },
+    {
+      "title": "Globo (Paris)",
+      "path": "paris/",
+      "category": "xr",
+      "type": "Demo 3D",
+      "lang": "PT",
+      "pinned": false,
+      "featured": false,
+      "description": "Visualização 3D interativa de globo terrestre."
+    },
+    {
+      "title": "XR / AR Demo Sandbox",
+      "path": "demo/",
+      "category": "xr",
+      "type": "Protótipo",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Ambiente de demonstração e testes técnicos de modelos 3D/AR."
+    },
+    {
+      "title": "Colab Redirect / Helper",
+      "path": "colab.html",
+      "category": "bioinfo",
+      "type": "Utilitário",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Página auxiliar de acesso rápido a cadernos Google Colab."
+    },
+    {
+      "title": "Colab 610 Helper",
+      "path": "colab_610.html",
+      "category": "bioinfo",
+      "type": "Utilitário",
+      "lang": "EN",
+      "pinned": false,
+      "featured": false,
+      "description": "Página auxiliar de acesso rápido para a sessão/disciplina 610."
+    }
+  ]
+}
+
