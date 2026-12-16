@@ -37,7 +37,7 @@ Recursos educativos interativos em Realidade Alargada (XR), Inteligência Artifi
 | :--- | :--- | :--- |
 | **Demystifying Dimensionality Reduction in the 'Omics' Era**<br>Exemplos práticos e intuitivos de PCA, t-SNE e UMAP para estudantes de ciências biológicas. | Tutorial Interativo | [`/dr/`](https://nunososorio.github.io/dr/) |
 | **Omics Article Trends in PubMed**<br>Exploração interativa da evolução das publicações em áreas ómicas na base de dados PubMed. | App Interativa | [`/omics/`](https://nunososorio.github.io/omics/) |
-| **Malaria Day — Interactive Shiny App**<br>Aplicação web interativa de visualização de dados desenvolvida para iniciativas do Dia Mundial da Malária. | App Interativa | [`/malariaday/`](https://nunososorio.github.io/malariaday/) |
+| **Malaria Day — Interactive Map Quiz**<br>Aplicação web interativa de visualização de dados desenvolvida para iniciativas do Dia Mundial da Malária. | App Interativa | [`/malariaday/`](https://nunososorio.github.io/malariaday/) |
 | **Análise de Variantes de M. tuberculosis para Iniciantes**<br>Introdução prática à análise bioinformática de variantes genómicas de Mycobacterium tuberculosis. | Tutorial | [`/tb.html`](https://nunososorio.github.io/tb.html) |
 | **Pandas Cheat Sheet for Beginners**<br>Guia rápido de manipulação de dados tabulares em Python com a biblioteca Pandas. | Folha de Referência | [`/python.html`](https://nunososorio.github.io/python.html) |
 | **PEvoGEn R Essentials Cheat Sheet**<br>Referência rápida de comandos essenciais em R para análise de dados biológicos e genómica. | Folha de Referência | [`/R.html`](https://nunososorio.github.io/R.html) |

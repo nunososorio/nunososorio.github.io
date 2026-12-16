@@ -1,28 +1,534 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shiny App</title>
-    <script
-      src="./shinylive/load-shinylive-sw.js"
-      type="module"
-    ></script>
-    <script type="module">
-      import { runApp } from "./shinylive/shinylive.js";
-      const response = await fetch("./app.json");
-      if (!response.ok) {
-        throw new Error("HTTP error loading app.json: " + response.status);
-      }
-      const appFiles = await response.json();
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descobre os Países Endémicos de Malária · PEvoGEn, ICVS</title>
+<meta name="description" content="Aplicação interativa para explorar e identificar os países endémicos de malária — PEvoGEn, ICVS, Universidade do Minho.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root {
+    --bg: #0F1724;
+    --surface: #151E2E;
+    --surface-2: #1E293B;
+    --ink: #F8FAFC;
+    --ink-muted: #94A3B8;
+    --border: rgba(255, 255, 255, 0.12);
+    --ok: #10B981;
+    --ok-bg: rgba(16, 185, 129, 0.16);
+    --err: #EF4444;
+    --err-bg: rgba(239, 68, 68, 0.16);
+    --warn: #F59E0B;
+    --warn-bg: rgba(245, 158, 11, 0.16);
+    --accent: #38BDF8;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 
-      const appRoot = document.getElementById("root");
-      runApp(appRoot, "viewer", {startFiles: appFiles}, "r");
-    </script>
-    <link rel="stylesheet" href="./shinylive/style-resets.css" />
-    <link rel="stylesheet" href="./shinylive/shinylive.css" />
-  </head>
-  <body>
-    <div style="height: 100vh; width: 100vw" id="root"></div>
-  </body>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 1000;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .brand-top a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .brand-top a:hover { color: var(--ink); text-decoration: underline; }
+
+  h1.title {
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .stat-pill strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn:hover {
+    background: #273549;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+    color: #E0F2FE;
+  }
+
+  .map-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+    background: #AADAFF;
+    cursor: crosshair;
+  }
+
+  .feedback-toast {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.58rem 1.05rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 36, 0.92);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    pointer-events: none;
+    max-width: calc(100vw - 2rem);
+    text-align: center;
+    transition: border-color 0.18s, background 0.18s;
+  }
+
+  .feedback-toast.ok {
+    border-color: var(--ok);
+    background: rgba(6, 78, 59, 0.94);
+    color: #ECFDF5;
+  }
+
+  .feedback-toast.err {
+    border-color: var(--err);
+    background: rgba(127, 29, 29, 0.94);
+    color: #FEF2F2;
+  }
+
+  .feedback-toast.warn {
+    border-color: var(--warn);
+    background: rgba(120, 53, 15, 0.94);
+    color: #FFFBEB;
+  }
+
+  .found-drawer {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 900;
+    max-width: 320px;
+    max-height: 34vh;
+    overflow-y: auto;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    background: rgba(15, 23, 36, 0.88);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    display: none;
+  }
+
+  .found-drawer.visible { display: block; }
+
+  .found-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ok);
+    margin-bottom: 0.4rem;
+  }
+
+  .found-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .chip {
+    padding: 0.16rem 0.48rem;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #D1FAE5;
+    font-size: 0.73rem;
+    font-weight: 500;
+  }
+
+  @media (max-width: 720px) {
+    header.topbar { padding: 0.65rem 0.85rem; }
+    .found-drawer { max-width: calc(100vw - 2rem); max-height: 22vh; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-top">
+        <span>PEvoGEn &middot; ICVS</span>
+        <span>&middot;</span>
+        <a href="../">&larr; Catálogo</a>
+      </div>
+      <h1 class="title">Descobre os Países Endémicos de Malária</h1>
+    </div>
+
+    <div class="hud">
+      <span class="stat-pill">Corretos: <strong id="statCorrect">0</strong></span>
+      <span class="stat-pill">Países: <strong id="statUnique">0 / —</strong></span>
+      <span class="stat-pill">Tentativas: <strong id="statTotal">0</strong></span>
+      <button class="btn" id="btnLabels" type="button" title="Alternar nomes dos países no mapa">Ocultar nomes</button>
+      <button class="btn" id="btnReveal" type="button" title="Mostrar ou ocultar todos os países endémicos">Mostrar soluções</button>
+      <button class="btn" id="btnReset" type="button">Reiniciar</button>
+    </div>
+  </header>
+
+  <div class="map-wrap">
+    <div id="map" role="application" aria-label="Mapa interativo de países endémicos de malária"></div>
+    <div class="feedback-toast" id="toast">Clica num país no mapa para testar se é endémico de malária.</div>
+    <div class="found-drawer" id="foundDrawer">
+      <div class="found-title">Países descobertos</div>
+      <div class="found-chips" id="foundChips"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(() => {
+  const elCorrect = document.getElementById("statCorrect");
+  const elUnique = document.getElementById("statUnique");
+  const elTotal = document.getElementById("statTotal");
+  const elToast = document.getElementById("toast");
+  const elFoundDrawer = document.getElementById("foundDrawer");
+  const elFoundChips = document.getElementById("foundChips");
+  const btnLabels = document.getElementById("btnLabels");
+  const btnReveal = document.getElementById("btnReveal");
+  const btnReset = document.getElementById("btnReset");
+
+  const map = L.map("map", {
+    center: [10, 12],
+    zoom: 2,
+    minZoom: 2,
+    maxZoom: 8,
+    worldCopyJump: true
+  });
+
+  const tilesLabeled = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains: "abcd",
+    maxZoom: 19
+  });
+
+  const tilesBlank = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains: "abcd",
+    maxZoom: 19
+  });
+
+  let showLabels = true;
+  tilesLabeled.addTo(map);
+
+  const markerLayer = L.layerGroup().addTo(map);
+  const foundPolyLayer = L.layerGroup().addTo(map);
+  const revealLayer = L.layerGroup();
+
+  let data = null;
+  let correctClicks = 0;
+  let totalClicks = 0;
+  let foundRegions = new Set();
+  let highlightedRegions = new Set();
+  let revealed = false;
+
+  function setToast(msg, tone) {
+    elToast.textContent = msg;
+    elToast.className = "feedback-toast" + (tone ? " " + tone : "");
+  }
+
+  function updateStats() {
+    elCorrect.textContent = String(correctClicks);
+    elTotal.textContent = String(totalClicks);
+    const totalRegs = data ? data.regions.length : 0;
+    elUnique.textContent = totalRegs ? `${foundRegions.size} / ${totalRegs}` : `${foundRegions.size}`;
+
+    if (foundRegions.size > 0) {
+      elFoundDrawer.classList.add("visible");
+      elFoundChips.innerHTML = Array.from(foundRegions)
+        .sort((a, b) => a.localeCompare(b))
+        .map((r) => `<span class="chip">${r.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</span>`)
+        .join("");
+    } else {
+      elFoundDrawer.classList.remove("visible");
+      elFoundChips.innerHTML = "";
+    }
+  }
+
+  // Ray-casting point-in-polygon check (ring is [[lng, lat], ...])
+  function pointInRing(lng, lat, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1];
+      const xj = ring[j][0], yj = ring[j][1];
+      const intersect = ((yi > lat) !== (yj > lat)) &&
+        (lng < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function findHit(lat, lng) {
+    if (!data) return null;
+    if (data.mode === "polygons") {
+      // 1. Exact point-in-polygon with bounding-box prefilter
+      for (let i = 0; i < data.features.length; i++) {
+        const f = data.features[i];
+        const b = f.b;
+        if (lng < b[0] || lng > b[2] || lat < b[1] || lat > b[3]) continue;
+        if (pointInRing(lng, lat, f.p)) return f.r;
+      }
+      // 2. Fallback tolerance for small islands / coastlines (~0.35 deg)
+      const tol = 0.35;
+      for (let i = 0; i < data.features.length; i++) {
+        const f = data.features[i];
+        const b = f.b;
+        if (lng < b[0] - tol || lng > b[2] + tol || lat < b[1] - tol || lat > b[3] + tol) continue;
+        for (let k = 0; k < f.p.length; k++) {
+          const dx = f.p[k][0] - lng;
+          const dy = f.p[k][1] - lat;
+          if (dx * dx + dy * dy <= tol * tol) return f.r;
+        }
+      }
+      return null;
+    }
+
+    // Grid fallback mode (matches original round(lat)/round(lng) table)
+    const rLat = String(Math.round(lat));
+    const rLng = String(Math.round(lng));
+    const byLat = data.lat[rLat] || [];
+    const byLng = new Set(data.lng[rLng] || []);
+    for (const reg of byLat) {
+      if (byLng.has(reg)) return reg;
+    }
+    return null;
+  }
+
+  function highlightRegion(regionName) {
+    if (!data || data.mode !== "polygons" || highlightedRegions.has(regionName)) return;
+    highlightedRegions.add(regionName);
+    data.features.forEach((f) => {
+      if (f.r === regionName) {
+        const latlngs = f.p.map(([x, y]) => [y, x]);
+        L.polygon(latlngs, {
+          color: "#059669",
+          weight: 1.5,
+          fillColor: "#10B981",
+          fillOpacity: 0.38,
+          interactive: false
+        }).addTo(foundPolyLayer);
+      }
+    });
+  }
+
+  function buildRevealLayer() {
+    revealLayer.clearLayers();
+    if (!data || data.mode !== "polygons") return;
+    data.features.forEach((f) => {
+      const latlngs = f.p.map(([x, y]) => [y, x]);
+      L.polygon(latlngs, {
+        color: "#D97706",
+        weight: 1,
+        fillColor: "#F59E0B",
+        fillOpacity: 0.25,
+        interactive: false
+      }).addTo(revealLayer);
+    });
+  }
+
+  map.on("click", (e) => {
+    if (!data) return;
+    const wrapped = e.latlng.wrap();
+    const hit = findHit(wrapped.lat, wrapped.lng);
+    totalClicks += 1;
+
+    if (hit) {
+      const already = foundRegions.has(hit);
+      if (!already) {
+        foundRegions.add(hit);
+        correctClicks += 1;
+        highlightRegion(hit);
+        setToast(`Correto! ${hit} é endémico de malária.`, "ok");
+      } else {
+        setToast(`Já descobriste ${hit}! Tenta outro país.`, "warn");
+      }
+      L.circleMarker(e.latlng, {
+        radius: 6,
+        color: "#065F46",
+        weight: 2,
+        fillColor: "#10B981",
+        fillOpacity: 0.9
+      }).bindTooltip(hit, { direction: "top" }).addTo(markerLayer);
+    } else {
+      setToast("Incorreto — esta região não consta como endémica.", "err");
+      L.circleMarker(e.latlng, {
+        radius: 5,
+        color: "#991B1B",
+        weight: 2,
+        fillColor: "#EF4444",
+        fillOpacity: 0.85
+      }).addTo(markerLayer);
+    }
+
+    updateStats();
+  });
+
+  btnLabels.addEventListener("click", () => {
+    showLabels = !showLabels;
+    if (showLabels) {
+      map.removeLayer(tilesBlank);
+      tilesLabeled.addTo(map);
+      btnLabels.textContent = "Ocultar nomes";
+      btnLabels.classList.remove("active");
+    } else {
+      map.removeLayer(tilesLabeled);
+      tilesBlank.addTo(map);
+      btnLabels.textContent = "Mostrar nomes";
+      btnLabels.classList.add("active");
+    }
+  });
+
+  btnReveal.addEventListener("click", () => {
+    if (!data || data.mode !== "polygons") return;
+    revealed = !revealed;
+    if (revealed) {
+      revealLayer.addTo(map);
+      btnReveal.textContent = "Ocultar soluções";
+      btnReveal.classList.add("active");
+    } else {
+      map.removeLayer(revealLayer);
+      btnReveal.textContent = "Mostrar soluções";
+      btnReveal.classList.remove("active");
+    }
+  });
+
+  btnReset.addEventListener("click", () => {
+    correctClicks = 0;
+    totalClicks = 0;
+    foundRegions.clear();
+    highlightedRegions.clear();
+    markerLayer.clearLayers();
+    foundPolyLayer.clearLayers();
+    if (revealed) {
+      revealed = false;
+      map.removeLayer(revealLayer);
+      btnReveal.textContent = "Mostrar soluções";
+      btnReveal.classList.remove("active");
+    }
+    setToast("Mapa reiniciado. Clica num país para começar!", "");
+    updateStats();
+  });
+
+  fetch("endemic.json", { cache: "no-store" })
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .then((json) => {
+      data = json;
+      if (data.mode !== "polygons") {
+        btnReveal.style.display = "none";
+      } else {
+        buildRevealLayer();
+      }
+      updateStats();
+    })
+    .catch((err) => {
+      setToast(`Erro ao carregar dados (${err.message}).`, "err");
+    });
+})();
+</script>
+</body>
 </html>
