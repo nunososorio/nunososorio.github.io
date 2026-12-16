@@ -86,16 +86,6 @@
       "description": "Introdução prática a modelos de linguagem de grande escala e desenho de prompts aplicada à ginecologia."
     },
     {
-      "title": "LearnMedAI — Medical Learning App",
-      "path": "LearnMedAI/",
-      "category": "ai",
-      "type": "Aplicação Web",
-      "lang": "EN",
-      "pinned": false,
-      "featured": true,
-      "description": "Aplicação web interativa de apoio à aprendizagem em medicina assistida por IA."
-    },
-    {
       "title": "Extended Reality for Surgical Procedures",
       "path": "XR/",
       "category": "xr",

@@ -29,7 +29,6 @@ Recursos educativos interativos em Realidade Alargada (XR), Inteligência Artifi
 | **A Priming in AI Literacy — MBiomed-CIB**<br>Introdução à literacia em Inteligência Artificial no âmbito de Competências de Investigação em Biomedicina. | Módulo | [`/AIprimer/`](https://nunososorio.github.io/AIprimer/) |
 | **IA na Prática Clínica — Guião Prático**<br>Guia prático de utilização responsável de ferramentas de Inteligência Artificial em contexto clínico. | Guião | [`/hdpp/`](https://nunososorio.github.io/hdpp/) |
 | **LLMs e Prompt Engineering: ABC para Ginecologistas**<br>Introdução prática a modelos de linguagem de grande escala e desenho de prompts aplicada à ginecologia. | Workshop | [`/wsspg/`](https://nunososorio.github.io/wsspg/) |
-| **LearnMedAI — Medical Learning App**<br>Aplicação web interativa de apoio à aprendizagem em medicina assistida por IA. | Aplicação Web | [`/LearnMedAI/`](https://nunososorio.github.io/LearnMedAI/) |
 
 ### Bioinformática & Ciência de Dados
 
